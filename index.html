@@ -195,8 +195,9 @@ textarea.field{resize:none;font-size:13px;line-height:1.35;word-break:break-all}
 /* Vidéo : télé rétro */
 .tv{background:#7a5a45 var(--noise);border:2px solid var(--encre);border-radius:24px;padding:14px 14px 12px;box-shadow:4px 4px 0 var(--encre);margin:4px 2px 0}
 .tv-screen{position:relative;background:#14110f;border-radius:14px;overflow:hidden;aspect-ratio:16/9;border:2px solid var(--encre);margin:0 auto}
-.tv-screen.portrait{aspect-ratio:9/16;width:min(100%,calc(58vh * 9 / 16))}
+.tv-screen.portrait{aspect-ratio:9/16;width:min(100%,calc(64vh * 9 / 16))}
 .tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tv-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block}
 .tv-screen .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--moutarde-2);font-style:italic;font-size:15px;padding:20px;text-align:center}
 .tv-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:var(--papier);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
 .knobs{display:flex;gap:8px}.knobs i{width:16px;height:16px;border-radius:50%;background:var(--moutarde-2);border:2px solid var(--encre)}
@@ -812,10 +813,37 @@ const RENDER = {
   video(e) {
     const portrait = String(e.format || '').toLowerCase().startsWith('portrait');
     const src = safeUrl(e.embed);
-    const inner = src ? `<iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen playsinline></iframe>`
-      : `<div class="ph">${e.demo ? '🎬 Ici s’affichera ta vidéo (lecteur Google Drive)' : esc(e.erreur_media || 'Vidéo introuvable : vérifie le nom du fichier')}</div>`;
-    return { html: `<div class="tv"><div class="tv-screen ${portrait ? 'portrait' : ''}">${inner}</div>
-      <div class="tv-foot"><span>Ciné-souvenir</span><span class="knobs"><i></i><i></i></span></div></div>${msgHTML(e)}` };
+    const driveId = (src.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || [])[1];
+    const direct = e.src_direct || (driveId ? `https://drive.usercontent.google.com/download?id=${driveId}&export=download&confirm=t` : '');
+    let inner;
+    if (direct) inner = `<video playsinline controls preload="metadata" src="${esc(direct)}#t=0.001"></video>`;   // lecteur natif de l'iPhone
+    else if (src) inner = `<iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+    else inner = `<div class="ph">${e.demo ? '🎬 Ici s’affichera ta vidéo' : esc(e.erreur_media || 'Vidéo introuvable : vérifie le nom du fichier')}</div>`;
+    return {
+      html: `<div class="tv"><div class="tv-screen ${portrait ? 'portrait' : ''}">${inner}</div>
+        <div class="tv-foot"><span>Ciné-souvenir</span><span class="knobs"><i></i><i></i></span></div></div>
+        ${driveId ? `<p class="player-note"><a href="https://drive.google.com/file/d/${driveId}/view" target="_blank" rel="noopener" style="color:inherit">Souci de lecture ? Ouvrir la vidéo dans Drive</a></p>` : ''}${msgHTML(e)}`,
+      mount(root) {
+        const v = $('video', root); if (!v) return;
+        const screen = $('.tv-screen', root);
+        // Format automatique : portrait ou paysage selon la vidéo elle-même
+        v.addEventListener('loadedmetadata', () => {
+          if (!v.videoWidth || !v.videoHeight) return;
+          const r = v.videoWidth / v.videoHeight;
+          screen.classList.toggle('portrait', r < 1);
+          screen.style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`;
+          if (r < 1) screen.style.width = `min(100%, calc(64vh * ${r.toFixed(4)}))`;
+        });
+        // Repli : si la vidéo ne passe pas en direct, on reprend le lecteur Drive
+        let repli = false;
+        const fallback = () => {
+          if (repli || !src) return; repli = true;
+          screen.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+        };
+        v.addEventListener('error', fallback);
+        setTimeout(() => { if (v.networkState === 3 || v.error) fallback(); }, 12000);
+      }
+    };
   },
   bon_pour(e) {
     const n = e.jour, used = (state.data.bons || {})[n];
