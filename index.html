@@ -244,6 +244,9 @@ textarea.field{resize:none;font-size:13px;line-height:1.35;word-break:break-all}
 .label{position:absolute;inset:33%;border-radius:50%;background:var(--moutarde);border:2px solid var(--encre);display:grid;place-items:center}
 .label::after{content:"";width:12%;height:12%;border-radius:50%;background:var(--encre)}
 .track{text-align:center;margin-top:22px}
+.player{margin:18px 2px 0;border:2px solid var(--encre);border-radius:16px;overflow:hidden;box-shadow:3px 3px 0 var(--encre);background:var(--papier)}
+.player iframe{display:block;width:100%;border:0}
+.player-note{font-size:12.5px;color:var(--brun);text-align:center;margin:8px 0 0;font-style:italic}
 .track-title{font-size:28px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
 .track-artist{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--brun);margin-top:8px}
 .anecdote{margin:20px 4px 0;background:var(--papier);border:2px solid var(--encre);border-radius:14px;padding:14px 16px;box-shadow:3px 3px 0 var(--encre);
@@ -879,16 +882,45 @@ const RENDER = {
   },
   playlist(e) {
     const url = safeUrl(e.lien);
+    const emb = embedMusique(url);
     const where = /spotify/.test(url) ? 'Spotify' : /music\.apple/.test(url) ? 'Apple Music' : /deezer/.test(url) ? 'Deezer' : /youtu/.test(url) ? 'YouTube' : '';
     return { html: `<div class="record"><div class="sleeve"><span>${esc(e.titre || 'Face A')}</span></div><div class="disc"><div class="disc-in"><div class="label"></div></div></div></div>
       <div class="track"><div class="track-title">${esc(e.chanson || '')}</div><div class="track-artist">${esc(e.artiste || '')}</div></div>
-      ${url ? `<div class="actions"><a class="btn cran" href="${esc(url)}" target="_blank" rel="noopener">▶ Écouter${where ? ' sur ' + where : ''}</a></div>` : ''}
+      ${emb ? `<div class="player"><iframe src="${esc(emb.src)}" height="${emb.h}" loading="lazy" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+          sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe></div>
+        <p class="player-note">Appuie sur ▶ dans le lecteur${where === 'Apple Music' ? ' (connecte-toi à Apple Music dans le lecteur pour la chanson entière)' : ''}</p>` : ''}
+      ${url ? `<div class="actions"><a class="btn ${emb ? 'ghost' : 'cran'}" href="${esc(url)}" target="_blank" rel="noopener">${emb ? 'Ouvrir' : '▶ Écouter'}${where ? (emb ? ' dans ' : ' sur ') + where : ''}</a></div>` : ''}
       ${e.anecdote ? `<div class="anecdote"><b>L’anecdote</b>${nl(e.anecdote)}</div>` : ''}${msgHTML(e)}` };
   },
   vide(e) {
     return { html: `<div class="vide"><div class="gmyst">${ORN.gift}</div><p class="message" style="margin-top:6px">Ta surprise est encore en préparation… 🎁<br>Reviens un peu plus tard !</p></div>` };
   }
 };
+
+// Lien de partage → lecteur intégré dans la case (pas besoin de quitter l'appli)
+function embedMusique(url) {
+  try {
+    const u = new URL(url), h = u.hostname.replace(/^www\./, '');
+    if (h === 'music.apple.com' && /\/(album|song|playlist)\//.test(u.pathname)) {
+      const titre = u.searchParams.get('i') || /\/song\//.test(u.pathname);
+      const q = u.searchParams.get('i') ? '?i=' + encodeURIComponent(u.searchParams.get('i')) : '';
+      return {src: 'https://embed.music.apple.com' + u.pathname + q, h: titre ? 175 : 450};
+    }
+    if (h === 'open.spotify.com') {
+      const m = u.pathname.match(/\/(track|album|playlist)\/([A-Za-z0-9]+)/);
+      if (m) return {src: `https://open.spotify.com/embed/${m[1]}/${m[2]}`, h: m[1] === 'track' ? 152 : 380};
+    }
+    if (/deezer\.com$/.test(h)) {
+      const m = u.pathname.match(/\/(track|album|playlist)\/(\d+)/);
+      if (m) return {src: `https://widget.deezer.com/widget/auto/${m[1]}/${m[2]}`, h: m[1] === 'track' ? 150 : 380};
+    }
+    if (/(youtube\.com|youtu\.be)$/.test(h)) {
+      const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+      if (m) return {src: `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0`, h: 220};
+    }
+  } catch (e) {}
+  return null; // lien de recherche ou inconnu → simple bouton
+}
 
 /* =====================================================================
    CARTE À GRATTER
