@@ -242,7 +242,18 @@ textarea.field{resize:none;font-size:13px;line-height:1.35;word-break:break-all}
 .vide .gmyst{width:110px;height:110px;margin:0 auto 10px;--orn:var(--cran);--acc:var(--moutarde)}
 
 /* ---------- Galerie ---------- */
-.gal-head{text-align:center;margin:4px 0 16px}
+.gal-head{position:relative;text-align:center;margin:4px 0 16px}
+.gear{position:absolute;right:-6px;top:0;width:40px;height:40px;display:grid;place-items:center;color:var(--brun);opacity:.3}
+.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.admin-login{text-align:center;max-width:300px;margin:10px auto 0}
+.admin-login .field{text-align:center;font-size:26px;letter-spacing:.5em}
+.arow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1.5px dashed rgba(43,33,26,.2)}
+.anum{flex:none;width:40px;height:40px;border-radius:10px;border:2px solid var(--encre);display:grid;place-items:center;font-weight:800;background:var(--papier)}
+.ainfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ainfo b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ainfo span{font-size:12.5px;color:var(--brun)}
+.arow .btn{flex:none;min-height:38px;padding:0 12px;font-size:13px}
+.admin-note{font-size:13.5px;color:var(--brun);line-height:1.45;margin:0 0 6px;text-align:center}
 .gal-head h2{font-size:32px;margin:0;font-weight:800;letter-spacing:-.01em}
 .gal-head h2 em{font-weight:500;color:var(--cran)}
 .gal-head p{margin:4px 0 0;color:var(--brun);font-size:14px}
@@ -343,6 +354,7 @@ const idb = (() => {
   return {
     async get(k) { try { const d = await db(); return await new Promise(res => { const q = d.transaction('m').objectStore('m').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); } catch (e) { return undefined; } },
     async set(k, v) { try { const d = await db(); d.transaction('m', 'readwrite').objectStore('m').put(v, k); } catch (e) {} },
+    async delPrefix(pre) { try { const d = await db(); const q = d.transaction('m', 'readwrite').objectStore('m').openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (String(c.key).startsWith(pre)) c.delete(); c.continue(); }; } catch (e) {} },
     async clear() { try { const d = await db(); d.transaction('m', 'readwrite').objectStore('m').clear(); } catch (e) {} }
   };
 })();
@@ -368,6 +380,7 @@ const IC = {
   cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2M14 17h2"/></svg>',
   gal: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="6.5" y="5.5" width="11" height="10" rx=".5"/><path d="M8 14l2.6-3 2 2 1.6-1.5 2 2.5"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5v11h-13V10zm2.6 0h4.8V8a2.4 2.4 0 0 0-4.8 0z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M9 6h11v12H9l-6-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>',
   photo: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/></svg>',
@@ -422,12 +435,31 @@ function snowHTML(n = 22) {
 const state = {
   cfg: null, pin: null, data: null, view: 'cal',
   test: qs.get('test') || '',
-  offline: false, loadedAt: 0
+  offline: false, loadedAt: 0, admin: null
 };
+let clockOffset = 0;                       // écart horloge téléphone / serveur
+const vu = store.get('vu', {});            // jour → moment où la case a été ouverte ici
 const ouverts = new Set(store.get('ouverts', DEMO ? [1, 2, 3, 4, 5] : []));
 const grattes = new Set(store.get('grattes', DEMO ? [1] : []));
 const enigmes = store.get('enigmes', DEMO ? {3: true} : {});
-const saveSets = () => { store.set('ouverts', [...ouverts]); store.set('grattes', [...grattes]); store.set('enigmes', enigmes); };
+const saveSets = () => { store.set('ouverts', [...ouverts]); store.set('grattes', [...grattes]); store.set('enigmes', enigmes); store.set('vu', vu); };
+function markOpen(n) { ouverts.add(n); vu[n] = Date.now() + clockOffset; saveSets(); refreshCounts(); }
+
+// Remise à zéro décidée depuis la roue dentée : appliquée sur chaque téléphone
+function applyResets(d) {
+  if (!d) return;
+  if (d.now) clockOffset = d.now - Date.now();
+  for (const [k, ts] of Object.entries(d.resets || {})) {
+    const n = +k;
+    if (Number(ts) > (vu[n] || 0)) {
+      ouverts.delete(n); grattes.delete(n); delete enigmes[n];
+      vu[n] = Number(ts);
+      const pre = NS + 'm:' + n + ':';
+      idb.delPrefix(pre); for (const key of [...memMedia.keys()]) if (key.startsWith(pre)) memMedia.delete(key);
+    }
+  }
+  saveSets();
+}
 const memMedia = new Map();
 
 /* =====================================================================
@@ -495,7 +527,7 @@ async function loadData(silent) {
   try {
     const j = await api('data');
     if (j.ok) {
-      state.data = j; state.offline = false; state.loadedAt = Date.now();
+      state.data = j; state.offline = false; state.loadedAt = Date.now(); applyResets(j);
       store.set('cache', j); store.set('pour', j.pour || '');
       return renderMain();
     }
@@ -552,7 +584,7 @@ function showPin(msg = '') {
       state.pin = code;
       const j = await api('data', {pin: code});
       if (j.ok) {
-        store.set('pin', code); state.data = j; state.loadedAt = Date.now();
+        store.set('pin', code); state.data = j; state.loadedAt = Date.now(); applyResets(j);
         store.set('cache', j); store.set('pour', j.pour || '');
         msgEl.textContent = '✨'; await sleep(250); return renderMain();
       }
@@ -608,9 +640,9 @@ function showConfig() {
       const j = await api('ping');
       if (j.ok && j.app === 'calendrier-avent') {
         res.innerHTML = j.probleme ? `<span class="ok">✅ Script joignable</span><br><span class="ko">⚠️ ${esc(j.probleme)}</span>`
-          : `<span class="ok">✅ Connexion réussie — ${j.cases ?? 0} case(s) remplie(s) dans data.json</span>`;
+          : `<span class="ok">✅ Connexion réussie — ${j.cases ?? 0} case(s) remplie(s) dans le tableau</span>`;
         store.set('cfg', {u: url}); build(); $('#links').hidden = false;
-      } else res.innerHTML = '<span class="ko">Le script répond, mais ce n’est pas le bon (as-tu collé Code.gs ?)</span>';
+      } else res.innerHTML = '<span class="ko">Le script répond, mais ce n’est pas le bon (as-tu collé le nouveau Code.gs ?)</span>';
     } catch (err) { res.innerHTML = `<span class="ko">${esc(err.message || 'Connexion impossible')}</span>`; }
   };
   app.addEventListener('click', async ev => {
@@ -665,7 +697,7 @@ function refreshCounts() {
   const nb = (state.data.jours || []).filter(j => !j.verrou && ouverts.has(j.jour)).length;
   const tab = $('.tab[data-v="gal"]'); if (!tab) return;
   let c = $('.count', tab); if (!c && nb) { c = document.createElement('span'); c.className = 'count'; tab.appendChild(c); }
-  if (c) c.textContent = nb;
+  if (c) { c.textContent = nb; c.hidden = !nb; }
 }
 
 function renderCal() {
@@ -701,7 +733,7 @@ function openDay(n, tileEl) {
     return toast(state.data.debloque === 0 ? `Patience${pour ? ' ' + pour : ''}… tout commence le 1er décembre 🎄` : `Patience${pour ? ' ' + pour : ''}… rendez-vous le ${n} ${MOIS} 🎄`);
   }
   const first = !ouverts.has(n);
-  ouverts.add(n); saveSets(); refreshCounts();
+  markOpen(n);
   if (first && tileEl) { const r = tileEl.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); }
   setTimeout(() => openSheet(e), first ? 180 : 0);
 }
@@ -901,7 +933,8 @@ function renderGal() {
   const list = (state.data.jours || []).filter(j => !j.verrou).sort((a, b) => a.jour - b.jour);
   const opened = list.filter(j => ouverts.has(j.jour) && !needScratch(j));
   if (!list.length) {
-    el.innerHTML = `<div class="gal-head"><h2>Nos <em>souvenirs</em></h2></div><div class="gal-empty"><div class="gmyst">${ORN.star}</div>Les surprises ouvertes viendront se ranger ici.<br>Première case le 1er décembre 🎄</div>`;
+    el.innerHTML = `<div class="gal-head"><h2>Nos <em>souvenirs</em></h2>${GEAR}</div><div class="gal-empty"><div class="gmyst">${ORN.star}</div>Les surprises ouvertes viendront se ranger ici.<br>Première case le 1er décembre 🎄</div>`;
+    $('.gear', el).onclick = openAdmin;
     return;
   }
   const chip = (e, txt) => `<span class="gchip"><span class="gico">${IC[e.type] || IC.vide}</span>Jour ${e.jour}${txt ? ' · ' + esc(txt) : ''}</span>`;
@@ -918,18 +951,93 @@ function renderGal() {
       default: return `<button class="gcard mystery" data-day="${e.jour}"><span class="gmyst">${ORN.gift}</span><span class="gchip">Jour ${e.jour}</span><span class="gsub">En préparation</span></button>`;
     }
   };
-  el.innerHTML = `<div class="gal-head"><h2>Nos <em>souvenirs</em></h2><p>${opened.length} surprise${opened.length > 1 ? 's' : ''} ouverte${opened.length > 1 ? 's' : ''} sur 24</p></div>
+  el.innerHTML = `<div class="gal-head"><h2>Nos <em>souvenirs</em></h2>${GEAR}<p>${opened.length} surprise${opened.length > 1 ? 's' : ''} ouverte${opened.length > 1 ? 's' : ''} sur 24</p></div>
     <div class="gal-grid">${list.map(card).join('')}</div>`;
+  $('.gear', el).onclick = openAdmin;
   $('.gal-grid', el).addEventListener('click', ev => {
     const c = ev.target.closest('.gcard'); if (!c) return;
     const n = +c.dataset.day, first = !ouverts.has(n);
-    ouverts.add(n); saveSets(); refreshCounts();
+    markOpen(n);
     if (first) { const r = c.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); }
     openSheet(entry(n));
   });
   $$('[data-photo]', el).forEach(box => {
     const e = entry(+box.dataset.photo);
     getPhoto(e).then(src => { box.innerHTML = `<img alt="" src="${src}">`; }).catch(() => { box.innerHTML = '<span class="small">📷</span>'; });
+  });
+}
+
+/* =====================================================================
+   RÉGLAGES (roue dentée) — code vérifié par le script, jamais écrit ici
+   ===================================================================== */
+const GEAR = `<button class="gear" aria-label="Réglages">${IC.gear}</button>`;
+
+function openPanel(title, sub, html, onClose) {
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-wrap';
+  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head"><div class="sheet-badge" style="background:var(--vert)"><span class="gear" style="position:static;opacity:1;color:var(--papier)">${IC.gear}</span></div>
+      <div><div class="sheet-day">${esc(title)}</div><div class="sheet-date">${esc(sub)}</div></div>
+      <button class="close" aria-label="Fermer">${IC.close}</button></div>
+    <div class="sheet-body">${html}</div></div>`;
+  document.body.appendChild(wrap); document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => wrap.classList.add('in'));
+  const close = () => { wrap.classList.remove('in'); setTimeout(() => { wrap.remove(); document.body.style.overflow = ''; onClose && onClose(); }, 320); };
+  $('.close', wrap).onclick = close;
+  wrap.addEventListener('click', ev => { if (ev.target === wrap) close(); });
+  return {wrap, body: $('.sheet-body', wrap), close};
+}
+
+function openAdmin() {
+  const P = openPanel('Réglages', 'Réservé à toi', '', () => { renderCal(); renderGal(); });
+  if (state.admin) return adminList(P.body);
+  P.body.innerHTML = `<div class="admin-login"><p class="admin-note">Code d’accès</p>
+    <input class="field" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
+    <div class="actions"><button class="btn" data-act="login">Entrer</button></div><p class="feedback ko" style="color:var(--cran)"></p></div>`;
+  const input = $('input', P.body), fb = $('.feedback', P.body), btn = $('[data-act="login"]', P.body);
+  const go = async () => {
+    const code = input.value.trim(); if (!code) return;
+    btn.disabled = true; fb.textContent = '';
+    try {
+      const j = await api('admin', {admin: code});
+      if (j.ok) { state.admin = code; return adminList(P.body); }
+      fb.textContent = j.message || 'Code incorrect';
+      input.value = ''; input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+    } catch (e) { fb.textContent = 'Pas de connexion'; }
+    btn.disabled = false;
+  };
+  btn.onclick = go;
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); });
+  setTimeout(() => input.focus(), 400);
+}
+
+function adminList(body) {
+  const d = state.data, bons = d.bons || {};
+  const jours = (d.jours || []).filter(j => !j.verrou).sort((a, b) => a.jour - b.jour);
+  body.innerHTML = `<p class="admin-note">« Remettre à zéro » referme la case <b>sur tous les téléphones</b> (dès la prochaine ouverture de l’appli) : il faudra la rouvrir, la regratter, refaire l’énigme, et le tampon du bon est effacé.</p>
+    ${jours.length ? jours.map(e => {
+      const n = e.jour, etat = [TYPE_LABEL[e.type] || 'Surprise', ouverts.has(n) ? 'ouverte ici' : 'pas ouverte ici'];
+      if (bons[n]) etat.push('bon validé');
+      return `<div class="arow"><div class="anum">${n}</div><div class="ainfo"><b>${esc(e.titre || TYPE_LABEL[e.type] || 'Surprise')}</b><span>${etat.join(' · ')}</span></div>
+        <button class="btn ghost" data-reset="${n}">Remettre à zéro</button></div>`;
+    }).join('') : '<p class="admin-note" style="margin-top:20px">Aucune case débloquée pour l’instant.</p>'}
+    <div class="actions" style="margin-top:24px"><button class="btn sm ghost" data-act="quit">Quitter le mode réglages</button></div>`;
+  $('[data-act="quit"]', body).onclick = () => { state.admin = null; body.closest('.sheet-wrap').querySelector('.close').click(); };
+  body.querySelectorAll('[data-reset]').forEach(b => {
+    let armed = false, tm;
+    b.onclick = async () => {
+      const n = +b.dataset.reset;
+      if (!armed) { armed = true; b.textContent = 'Sûr ? Appuie encore'; b.classList.replace('ghost', 'cran'); tm = setTimeout(() => { armed = false; b.textContent = 'Remettre à zéro'; b.classList.replace('cran', 'ghost'); }, 4000); return; }
+      clearTimeout(tm); b.disabled = true; b.textContent = '…';
+      try {
+        const j = await api('reset', {jour: n, admin: state.admin});
+        if (!j.ok) { if (j.erreur === 'admin') state.admin = null; throw new Error(j.message || 'Erreur'); }
+        d.resets = j.resets; d.now = j.now; if (d.bons) delete d.bons[n];
+        applyResets(d); store.set('cache', d);
+        toast(`Case ${n} remise à zéro ✓`);
+        adminList(body);
+      } catch (e) { toast(e.message || 'Pas de connexion'); b.disabled = false; armed = false; b.textContent = 'Remettre à zéro'; b.classList.replace('cran', 'ghost'); }
+    };
   });
 }
 
@@ -973,6 +1081,7 @@ function makeTouchIcon() { // icône écran d'accueil générée à la volée
    MODE DÉMO  (?demo=1) — aucune donnée réelle, juste pour voir le design
    ===================================================================== */
 const DEMO_BONS = {2: '2026-12-03T19:42:00'};
+const DEMO_RESETS = {};
 const DEMO_JOURS = [
   {jour: 1, type: 'photo', gratter: true, titre: 'Là où tout a commencé', legende: 'Notre toute première photo', date_souvenir: 'Printemps 2019', message: 'Je me souviens de chaque détail de ce jour-là.\nJoyeux 1er décembre !', a_photo: true},
   {jour: 2, type: 'bon_pour', titre: 'Un réveil tout en douceur', bon: 'Un petit-déjeuner au lit', conditions: 'Un dimanche matin au choix, croissants compris', validite: '31/01/2027'},
@@ -1004,9 +1113,11 @@ function demoApi(action, p) {
     const lim = state.test ? 24 : 8;
     if (action === 'data') {
       const jours = []; for (let n = 1; n <= 24; n++) jours.push(n > lim ? {jour: n, verrou: true} : demoEntry(n));
-      return {ok: true, pour: 'toi', de: 'Ton amoureux', dedicace: '24 petites surprises pour attendre Noël ensemble', aujourdhui: 8, debloque: lim, date: `${ANNEE}-12-08`, apercu: !!state.test, jours, bons: DEMO_BONS};
+      return {ok: true, pour: 'toi', de: 'Ton amoureux', dedicace: '24 petites surprises pour attendre Noël ensemble', aujourdhui: 8, debloque: lim, date: `${ANNEE}-12-08`, apercu: !!state.test, jours, bons: DEMO_BONS, resets: DEMO_RESETS, now: Date.now()};
     }
     if (action === 'media') return {ok: true, mime: 'image/svg+xml', data: btoa(unescape(encodeURIComponent(demoScene(+p.jour))))};
+    if (action === 'admin') return /^\d{4}$/.test(String(p.admin)) ? {ok: true} : {ok: false, erreur: 'admin', message: 'Code incorrect (démo : 4 chiffres)'};
+    if (action === 'reset') { DEMO_RESETS[p.jour] = Date.now(); delete DEMO_BONS[p.jour]; return {ok: true, resets: DEMO_RESETS, now: Date.now()}; }
     if (action === 'valider') { const d = `${ANNEE}-12-08T20:15:00`; DEMO_BONS[p.jour] = d; return {ok: true, date: d}; }
     return {ok: false};
   });
