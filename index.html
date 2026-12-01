@@ -449,7 +449,7 @@ const state = {
   cfg: null, pin: null, data: null, view: 'cal',
   test: qs.get('test') || '',
   offline: false, loadedAt: 0, admin: null,
-  apercuAdmin: store.get('apercuAdmin', null)   // « Tout voir à l'avance » activé depuis la roue dentée
+  apercuAdmin: null   // « Tout voir à l'avance » (roue dentée) : jamais gardé d'une ouverture à l'autre
 };
 let clockOffset = 0;                       // écart horloge téléphone / serveur
 const vu = store.get('vu', {});            // jour → moment où la case a été ouverte ici
@@ -523,6 +523,7 @@ async function getPhoto(e) {
    ===================================================================== */
 async function boot() {
   makeTouchIcon();
+  modeNormalAuDemarrage();
   if (qs.get('reset') === '1') {
     ['cfg', 'pin', 'ouverts', 'grattes', 'enigmes', 'cache', 'pour'].forEach(k => store.del(k));
     await idb.clear();
@@ -1000,10 +1001,11 @@ function quitMode(m) {
   quitApercu(); toast('Retour au mode normal'); loadData(true);
 }
 // Le mode aperçu ne laisse aucune trace : on photographie l'état avant, on le remet après
-function enterApercu(code) {
+function saveSnap() {
+  if (store.get('snap', null)) return;
   store.set('snap', {o: [...ouverts], g: [...grattes], e: Object.assign({}, enigmes), v: Object.assign({}, vu)});
-  state.apercuAdmin = code; store.set('apercuAdmin', code);
 }
+function enterApercu(code) { saveSnap(); state.apercuAdmin = code; }
 function quitApercu() {
   const sn = store.get('snap', null);
   if (sn) {
@@ -1014,6 +1016,15 @@ function quitApercu() {
     saveSets(); store.del('snap');
   }
   state.apercuAdmin = null; store.del('apercuAdmin');
+}
+// Chaque ouverture de l'appli démarre en MODE NORMAL :
+// - un lien aperçu (?test=…) ne vaut que pour cette ouverture (retiré de l'adresse)
+// - sinon, toute trace d'un ancien aperçu est effacée
+function modeNormalAuDemarrage() {
+  if (state.test) {
+    saveSnap();
+    try { const u = new URL(location.href); u.searchParams.delete('test'); history.replaceState(null, '', u.toString()); } catch (e) {}
+  } else quitApercu();
 }
 
 /* =====================================================================
