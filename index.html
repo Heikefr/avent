@@ -330,6 +330,8 @@ textarea.field{resize:none;font-size:13px;line-height:1.35;word-break:break-all}
 /* =====================================================================
    RÉGLAGES
    ===================================================================== */
+const VERSION = '1.7';
+const VERSION_DATE = '01/12/2026 21h25';
 const ANNEE = 2026;
 const qs = new URLSearchParams(location.search);
 const DEMO = qs.get('demo') === '1';
@@ -479,6 +481,8 @@ function applyResets(d) {
   saveSets();
 }
 const memMedia = new Map();
+const diag = [];   // journal visible dans la roue dentée (pour comprendre un souci)
+function logDiag(m) { const d = new Date(); diag.push(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} · ${m}`); if (diag.length > 30) diag.shift(); }
 
 /* =====================================================================
    API (Google Apps Script) — uniquement des GET simples : pas de pré-vol CORS
@@ -527,6 +531,7 @@ async function getPhoto(e) {
    ===================================================================== */
 async function boot() {
   makeTouchIcon();
+  if (qs.has('_v')) { try { const u = new URL(location.href); u.searchParams.delete('_v'); history.replaceState(null, '', u.toString()); } catch (e) {} }
   modeNormalAuDemarrage();
   if (qs.get('reset') === '1') {
     ['cfg', 'pin', 'ouverts', 'grattes', 'enigmes', 'cache', 'pour'].forEach(k => store.del(k));
@@ -639,7 +644,7 @@ function showConfig() {
       <input class="field" id="key" placeholder="ta clé d’aperçu" autocapitalize="off" autocorrect="off" spellcheck="false">
       <textarea class="field" id="la" rows="3" readonly></textarea>
       <div class="actions" style="justify-content:flex-start"><button class="btn sm" data-copy="la">Copier</button><a class="btn sm ghost" id="open-la" href="#">Ouvrir l’aperçu</a></div></div>
-    <p class="small" style="text-align:center;margin-top:18px">Envie de voir le design sans script ? <a href="${esc(base)}?demo=1">Ouvrir la démo</a></p>
+    <p class="small" style="text-align:center;margin-top:18px">Version ${VERSION} · ${VERSION_DATE}<br>Envie de voir le design sans script ? <a href="${esc(base)}?demo=1">Ouvrir la démo</a></p>
   </div></div>`;
   const u = $('#u'), res = $('#res');
   const build = () => {
@@ -834,14 +839,22 @@ const RENDER = {
           screen.style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`;
           if (r < 1) screen.style.width = `min(100%, calc(64vh * ${r.toFixed(4)}))`;
         });
-        // Repli : si la vidéo ne passe pas en direct, on reprend le lecteur Drive
-        let repli = false;
-        const fallback = () => {
-          if (repli || !src) return; repli = true;
+        // Repli : 1) autre adresse directe Drive  2) lecteur Drive classique
+        const n = e.jour;
+        const essais = driveId && !e.src_direct ? [`https://drive.google.com/uc?export=download&id=${driveId}`] : [];
+        let fini = false;
+        v.addEventListener('loadedmetadata', () => { fini = true; logDiag(`Vidéo jour ${n} : lecteur iPhone OK (${v.videoWidth}×${v.videoHeight})`); });
+        const echec = (pourquoi) => {
+          if (fini) return;
+          logDiag(`Vidéo jour ${n} : lecture directe impossible (${pourquoi})`);
+          if (essais.length) { const u = essais.shift(); v.src = u + '#t=0.001'; v.load(); return; }
+          fini = true;
+          if (!src) return;
+          logDiag(`Vidéo jour ${n} : lecteur Drive utilisé à la place`);
           screen.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
         };
-        v.addEventListener('error', fallback);
-        setTimeout(() => { if (v.networkState === 3 || v.error) fallback(); }, 12000);
+        v.addEventListener('error', () => echec('erreur ' + (v.error ? v.error.code : '?')));
+        setTimeout(() => { if (!fini && (v.networkState === 3 || v.error)) echec('pas de source'); }, 12000);
       }
     };
   },
@@ -1135,7 +1148,9 @@ function adminList(body) {
   const d = state.data, bons = d.bons || {};
   const jours = (d.jours || []).filter(j => !j.verrou).sort((a, b) => a.jour - b.jour);
   const ap = !!state.apercuAdmin;
-  body.innerHTML = `<div class="asec">Modes</div><div class="amodes">
+  body.innerHTML = `<div class="amode" style="margin-top:4px"><div class="ainfo"><b>Version ${VERSION}</b><span>Publiée le ${VERSION_DATE}</span></div>
+      <button class="btn ghost" data-act="reload">Recharger</button></div>
+    <div class="asec">Modes</div><div class="amodes">
       <div class="amode"><div class="ainfo"><b>👀 Tout voir à l’avance</b><span>${ap ? 'Activé — ' : ''}Toutes les cases, sans date. Rien n’est enregistré.</span></div>
         <button class="btn ${ap ? 'cran' : ''}" data-mode="apercu">${ap ? 'Désactiver' : 'Activer'}</button></div>
       <div class="amode"><div class="ainfo"><b>🧪 Mode démo</b><span>${DEMO ? 'Activé — ' : ''}Fausses données pour essayer l’appli.</span></div>
@@ -1149,7 +1164,9 @@ function adminList(body) {
       return `<div class="arow"><div class="anum">${n}</div><div class="ainfo"><b>${esc(e.titre || TYPE_LABEL[e.type] || 'Surprise')}</b><span>${etat.join(' · ')}</span></div>
         <button class="btn ghost" data-reset="${n}">Remettre à zéro</button></div>`;
     }).join('') : '<p class="admin-note" style="margin-top:20px">Aucune case débloquée pour l’instant.</p>'}
+    ${diag.length ? `<div class="asec">Diagnostic</div><div class="admin-note" style="text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:12px">${diag.map(esc).join('<br>')}</div>` : ''}
     <div class="actions" style="margin-top:24px"><button class="btn sm ghost" data-act="quit">Quitter le mode réglages</button></div>`;
+  $('[data-act="reload"]', body).onclick = () => { const u = new URL(location.href); u.searchParams.set('_v', Date.now()); location.replace(u.toString()); };
   $('[data-mode="apercu"]', body).onclick = () => {
     const P = body.closest('.sheet-wrap');
     if (state.apercuAdmin) { quitApercu(); toast('Mode aperçu désactivé'); }
