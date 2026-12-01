@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Avent">
+<meta name="theme-color" content="#1E4636">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Calendrier de l'Avent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --creme:#F3EAD7; --papier:#FBF6EA; --vert:#1E4636; --vert-2:#2C6A4E; --cran:#A4243B; --cran-2:#C8435A;
+  --moutarde:#D8A23A; --moutarde-2:#ECC26A; --encre:#2B211A; --brun:#6E5442;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --serif:'Fraunces','Iowan Old Style','Palatino',Georgia,serif;
+  --main:'Caveat','Bradley Hand','Snell Roundhand',cursive;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--creme) var(--noise);color:var(--encre);font-family:var(--serif);-webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation;font-optical-sizing:auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+[hidden]{display:none!important}
+.noselect,.tile,.key,.tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;
+  border:2px solid var(--encre);background:var(--vert);color:var(--papier);font-weight:700;font-size:16px;
+  box-shadow:3px 3px 0 var(--encre);text-decoration:none;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--encre)}
+.btn.cran{background:var(--cran)} .btn.ghost{background:var(--papier);color:var(--encre)} .btn.moutarde{background:var(--moutarde);color:var(--encre)}
+.btn.block{width:100%} .btn[disabled]{opacity:.55;pointer-events:none}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+
+/* ---------- Écrans plein (PIN, config, chargement) ---------- */
+.full{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(var(--st) + 24px) 22px calc(var(--sb) + 24px);text-align:center}
+.full.vert{background:var(--vert) var(--noise);color:var(--papier)}
+.full h1{font-size:34px;line-height:1.02;margin:14px 0 6px;font-weight:800;letter-spacing:-.01em}
+.full h1 em{display:block;font-style:italic;font-weight:500;color:var(--moutarde-2)}
+.full p.lead{margin:6px 0 0;opacity:.85;font-size:16px}
+.emblem{width:92px;height:92px}
+.spin-slow{animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* PIN */
+.pin-dots{display:flex;gap:14px;margin:28px 0 10px}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--moutarde-2);transition:background .15s,transform .15s}
+.pin-dots i.on{background:var(--moutarde-2);transform:scale(1.08)}
+.pin-msg{min-height:22px;font-size:14px;color:var(--moutarde-2);margin-bottom:18px}
+.keypad{display:grid;grid-template-columns:repeat(3,78px);gap:16px 24px}
+.key{width:78px;height:78px;border-radius:50%;border:2px solid rgba(251,246,234,.45);font-size:30px;font-weight:600;
+  color:var(--papier);background:rgba(251,246,234,.07);display:grid;place-items:center;transition:background .1s,color .1s}
+.key:active{background:var(--moutarde-2);color:var(--encre);border-color:var(--moutarde-2)}
+.key.fn{border-color:transparent;background:none;font-size:15px;font-weight:500}
+.key.fn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Config */
+.cfg{width:100%;max-width:460px;text-align:left}
+.card{background:var(--papier);border:2px solid var(--encre);border-radius:18px;box-shadow:4px 4px 0 var(--encre);padding:18px;margin-top:16px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:4px 0 0;font-size:14px;color:var(--brun);line-height:1.45}
+.field{width:100%;min-height:52px;border-radius:12px;border:2px solid var(--encre);background:#fffdf7;padding:12px 14px;
+  font:inherit;font-size:16px;color:var(--encre);margin-top:12px;box-shadow:inset 2px 2px 0 rgba(43,33,26,.07);-webkit-appearance:none;appearance:none}
+textarea.field{resize:none;font-size:13px;line-height:1.35;word-break:break-all}
+.ok{color:var(--vert-2);font-weight:700} .ko{color:var(--cran);font-weight:700}
+.small{font-size:12.5px;color:var(--brun)}
+
+/* ---------- En-tête ---------- */
+.top{position:relative;background:var(--vert) var(--noise);color:var(--papier);text-align:center;overflow:hidden;
+  padding:calc(var(--st) + 16px) 20px 8px}
+.eyebrow{margin:0;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--moutarde-2);font-weight:700}
+.top h1{margin:8px 0 0;font-size:42px;line-height:.92;font-weight:850;letter-spacing:-.015em}
+.top h1 em{display:block;font-style:italic;font-weight:500;color:var(--moutarde-2);font-size:.86em}
+.pill{display:inline-block;margin-top:12px;border:1.5px solid rgba(236,194,106,.7);color:var(--papier);border-radius:999px;
+  padding:5px 14px;font-size:13px;letter-spacing:.04em}
+.garland{display:block;width:100%;max-width:420px;height:34px;margin:8px auto 0}
+.scallop{height:12px;background:radial-gradient(circle at 10px 0,var(--vert) 10px,transparent 10.6px) 0 0/20px 12px repeat-x}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:rgba(251,246,234,.75);animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),calc(100% + 380px),0)}}
+
+/* ---------- Contenu ---------- */
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(var(--sb) + 104px)}
+.notice{border:2px solid var(--encre);background:var(--moutarde-2);border-radius:12px;padding:10px 14px;font-size:14px;
+  margin:4px 0 16px;box-shadow:3px 3px 0 var(--encre);line-height:1.35}
+.notice.rouge{background:var(--cran);color:var(--papier)}
+.dedicace{text-align:center;font-style:italic;color:var(--brun);font-size:15px;margin:22px 10px 4px}
+
+/* ---------- Grille ---------- */
+.grid{--cell:calc((min(100vw,520px) - 32px - 30px) / 4);display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:var(--cell);gap:10px}
+.tile{--sh:inset 0 0 0 4px var(--c),inset 0 0 0 5.5px var(--line);position:relative;border:2px solid var(--encre);border-radius:12px;
+  background:var(--c);color:var(--fg);box-shadow:var(--sh),3px 3px 0 var(--encre);overflow:hidden;display:block;padding:9px 10px;
+  text-align:left;transition:transform .12s,box-shadow .12s}
+.tile:active{transform:translate(2px,2px);box-shadow:var(--sh),1px 1px 0 var(--encre)}
+.c-cran{--c:var(--cran);--oc:var(--cran);--fg:var(--papier);--orn:var(--papier);--acc:var(--moutarde-2);--line:rgba(251,246,234,.42)}
+.c-vert{--c:var(--vert-2);--oc:var(--vert-2);--fg:var(--papier);--orn:var(--moutarde-2);--acc:var(--cran-2);--line:rgba(251,246,234,.38)}
+.c-moutarde{--c:var(--moutarde);--oc:#9A6B14;--fg:var(--encre);--orn:var(--vert);--acc:var(--cran);--line:rgba(43,33,26,.32)}
+.c-creme{--c:var(--papier);--oc:var(--cran);--fg:var(--cran);--orn:var(--vert-2);--acc:var(--cran);--line:rgba(43,33,26,.28)}
+.num{position:absolute;left:10px;top:9px;z-index:2;display:block;font-size:29px;font-weight:850;line-height:1;font-variant-numeric:lining-nums;letter-spacing:-.02em}
+.s-wide .num,.s-tall .num{font-size:36px} .s-big .num{font-size:66px}
+.orn{position:absolute;right:5px;bottom:5px;width:50%;aspect-ratio:1;z-index:1}
+.s-wide .orn{width:30%} .s-tall .orn{width:66%;bottom:10px} .s-big .orn{width:64%;right:10px;bottom:12px}
+.orn svg,.gmyst svg{width:100%;height:100%;display:block;fill:var(--orn)}
+.orn .a,.gmyst .a{fill:var(--acc)} .orn .s,.gmyst .s{fill:none;stroke:var(--orn)} .orn .sa,.gmyst .sa{fill:none;stroke:var(--acc)}
+.big-label{position:absolute;left:14px;top:82px;z-index:2;font-style:italic;font-size:15px;color:var(--moutarde-2)}
+.lock{position:absolute;left:9px;bottom:8px;width:13px;height:13px;fill:var(--fg);opacity:.75;z-index:2}
+.is-locked{filter:saturate(.7) brightness(.97)} .is-locked .orn{opacity:.6}
+.dot{position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:var(--moutarde-2);border:1.5px solid var(--encre);z-index:3}
+.c-moutarde .dot{background:var(--papier)}
+.is-today{animation:glow 2.4s ease-in-out infinite;z-index:2}
+@keyframes glow{0%,100%{box-shadow:var(--sh),3px 3px 0 var(--encre),0 0 0 0 rgba(236,194,106,0)}
+  50%{box-shadow:var(--sh),3px 3px 0 var(--encre),0 0 0 6px rgba(236,194,106,.85)}}
+.ribbon{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--encre);color:var(--moutarde-2);font-size:8.5px;
+  letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:3px 0 4px;font-weight:700}
+.is-today .orn{bottom:18px;animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.05)}}
+.is-open{--c:var(--papier);--line:rgba(43,33,26,.18);color:var(--oc)}
+.is-open .orn{opacity:.18;filter:grayscale(.2)}
+.is-open .num{color:var(--oc)}
+.open-tag{position:absolute;left:8px;bottom:7px;z-index:2;display:flex;align-items:center;gap:4px;font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--brun);font-weight:700}
+.open-tag svg{width:15px;height:15px}
+.ti svg,.open-tag svg,.gico svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shake{animation:shake .42s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-2deg)}40%{transform:translateX(6px) rotate(2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ---------- Barre du bas ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 16px calc(var(--sb) + 8px);background:rgba(251,246,234,.9);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:2px solid var(--encre);display:flex;gap:10px;justify-content:center}
+.tab{flex:1;max-width:220px;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:999px;font-weight:650;
+  font-size:15px;color:var(--brun);border:2px solid transparent}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:var(--vert);color:var(--papier);border-color:var(--encre);box-shadow:2px 2px 0 var(--encre)}
+.tab .count{font-size:11px;background:var(--cran);color:var(--papier);border-radius:999px;padding:1px 7px;margin-left:-2px}
+
+/* ---------- Fenêtre surprise ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:50;background:rgba(30,24,18,.5);display:flex;align-items:flex-end;opacity:0;transition:opacity .25s}
+.sheet-wrap.in{opacity:1}
+.sheet{width:100%;max-width:560px;margin:0 auto;height:calc(100dvh - var(--st) - 8px);background:var(--creme) var(--noise);
+  border:2px solid var(--encre);border-bottom:0;border-radius:24px 24px 0 0;transform:translateY(100%);
+  transition:transform .4s cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;overflow:hidden}
+.sheet-wrap.in .sheet{transform:none}
+.sheet-head{display:flex;align-items:center;gap:12px;padding:14px 16px 12px;border-bottom:2px dashed rgba(43,33,26,.25)}
+.sheet-badge{width:46px;height:46px;border-radius:12px;border:2px solid var(--encre);background:var(--cran);color:var(--papier);
+  display:grid;place-items:center;font-weight:850;font-size:22px;box-shadow:2px 2px 0 var(--encre)}
+.sheet-day{font-weight:800;font-size:18px;line-height:1.1}
+.sheet-date{font-size:13px;color:var(--brun);margin-top:2px}
+.close{margin-left:auto;width:42px;height:42px;border-radius:50%;border:2px solid var(--encre);background:var(--papier);
+  box-shadow:2px 2px 0 var(--encre);display:grid;place-items:center}
+.close svg{width:18px;height:18px;stroke:var(--encre);stroke-width:2.4;stroke-linecap:round}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 18px calc(var(--sb) + 34px)}
+.sheet-title{font-size:30px;line-height:1.05;font-weight:800;margin:0 0 18px;text-align:center;letter-spacing:-.01em}
+.surprise{position:relative;min-height:300px;border-radius:16px}
+.scratch{position:absolute;left:0;top:0;z-index:6;border-radius:16px;touch-action:none;transition:opacity .7s,transform .7s}
+.scratch.gone{opacity:0;transform:scale(1.04);pointer-events:none}
+.message{font-size:18px;line-height:1.5;text-align:center;margin:22px 6px 0;font-style:italic}
+.err{font-size:14px;color:var(--cran);text-align:center;padding:16px}
+
+/* Polaroid */
+.polaroid{position:relative;background:#fffdf8;padding:12px 12px 16px;margin:10px auto 0;width:min(86%,360px);border-radius:3px;
+  border:1px solid rgba(43,33,26,.14);box-shadow:0 14px 28px rgba(43,33,26,.24),0 2px 0 rgba(43,33,26,.06);transform:rotate(-2.2deg)}
+.polaroid::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:26px;transform:translateX(-50%) rotate(3deg);
+  background:rgba(236,194,106,.72);border-left:2px dotted rgba(255,255,255,.5);border-right:2px dotted rgba(255,255,255,.5)}
+.pola-img{aspect-ratio:4/5;background:#e8dfcc;overflow:hidden;display:grid;place-items:center;position:relative}
+.pola-img img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s}
+.pola-img.loaded img{opacity:1} .pola-img .loader{position:absolute}
+.pola-cap{font-family:var(--main);font-size:27px;text-align:center;margin-top:10px;line-height:1.05;color:#2d2924}
+.pola-date{display:block;font-family:var(--serif);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--brun);margin-top:6px}
+.loader{width:38px;height:38px;color:var(--brun);opacity:.7;animation:spin 2.4s linear infinite}
+.loader svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+
+/* Vidéo : télé rétro */
+.tv{background:#7a5a45 var(--noise);border:2px solid var(--encre);border-radius:24px;padding:14px 14px 12px;box-shadow:4px 4px 0 var(--encre);margin:4px 2px 0}
+.tv-screen{position:relative;background:#14110f;border-radius:14px;overflow:hidden;aspect-ratio:16/9;border:2px solid var(--encre);margin:0 auto}
+.tv-screen.portrait{aspect-ratio:9/16;width:min(100%,calc(58vh * 9 / 16))}
+.tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tv-screen .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--moutarde-2);font-style:italic;font-size:15px;padding:20px;text-align:center}
+.tv-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:var(--papier);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.knobs{display:flex;gap:8px}.knobs i{width:16px;height:16px;border-radius:50%;background:var(--moutarde-2);border:2px solid var(--encre)}
+
+/* Bon pour */
+.coupon{position:relative;background:var(--papier);border:2px solid var(--encre);border-radius:16px;padding:24px 22px 18px;text-align:center;
+  box-shadow:inset 0 0 0 7px var(--papier),inset 0 0 0 8.5px var(--cran),4px 4px 0 var(--encre);margin:6px 6px 0;overflow:hidden}
+.coupon .hole{position:absolute;top:58%;width:28px;height:28px;border-radius:50%;background:var(--creme);border:2px solid var(--encre)}
+.coupon .hole.l{left:-16px} .coupon .hole.r{right:-16px}
+.coupon-top{font-size:12px;letter-spacing:.42em;font-weight:800;color:var(--cran);text-transform:uppercase}
+.coupon-orn{width:54px;height:54px;margin:10px auto 2px}
+.coupon-main{font-size:29px;font-weight:800;line-height:1.08;margin:8px 0;color:var(--vert);letter-spacing:-.01em}
+.coupon-cond{font-size:15px;color:var(--brun);font-style:italic;line-height:1.4}
+.coupon-sep{border-top:2px dashed rgba(43,33,26,.35);margin:18px -8px 10px}
+.coupon-foot{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brun)}
+.stamp{position:absolute;top:22px;right:14px;transform:rotate(-12deg);border:4px double var(--cran);color:var(--cran);
+  border-radius:10px;padding:6px 12px 5px;font-weight:900;font-size:21px;letter-spacing:.14em;text-transform:uppercase;line-height:1;
+  opacity:.88;mix-blend-mode:multiply;filter:url(#rough);white-space:nowrap;z-index:3}
+.stamp small{display:block;font-size:12px;letter-spacing:.08em;font-weight:800;margin-top:5px}
+.stamp.pop{animation:stamp .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.6);opacity:0}}
+.done-msg{text-align:center;font-size:15px;color:var(--vert-2);font-weight:700;margin-top:18px}
+
+/* Énigme */
+.enigme-card{background:var(--vert) var(--noise);color:var(--papier);border:2px solid var(--encre);border-radius:18px;padding:22px 18px 20px;
+  box-shadow:4px 4px 0 var(--encre);text-align:center;margin:4px 2px 0}
+.qmark{font-size:60px;font-weight:900;font-style:italic;color:var(--moutarde-2);line-height:.9}
+.enigme-q{font-size:20px;line-height:1.38;margin-top:10px}
+.enigme-card .field{text-align:center;font-size:18px}
+.indice{margin:14px 0 0;background:rgba(236,194,106,.16);border:1.5px dashed var(--moutarde-2);border-radius:12px;padding:10px 12px;font-size:15px;font-style:italic}
+.feedback{min-height:22px;margin:12px 0 0;font-size:15px;color:var(--moutarde-2)}
+.recompense{margin-top:18px;background:var(--papier);color:var(--encre);border:2px solid var(--encre);border-radius:14px;padding:16px;font-size:17px;line-height:1.45;box-shadow:3px 3px 0 var(--encre)}
+.recompense b{display:block;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cran);margin-bottom:6px}
+
+/* Playlist : vinyle */
+.record{position:relative;width:min(74vw,270px);aspect-ratio:1;margin:8px auto 0}
+.sleeve{position:absolute;inset:0;background:var(--cran);border:2px solid var(--encre);border-radius:6px;box-shadow:4px 4px 0 var(--encre);
+  transform:translateX(-13%);overflow:hidden}
+.sleeve::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(236,194,106,.28) 14px 22px)}
+.sleeve span{position:absolute;left:12px;bottom:10px;color:var(--papier);font-style:italic;font-size:15px;font-weight:600}
+.disc{position:absolute;inset:4%;border-radius:50%;transform:translateX(18%);border:2px solid var(--encre);
+  background:radial-gradient(circle,transparent 0 30%,rgba(255,255,255,.08) 31%,transparent 33%),repeating-radial-gradient(circle,#1d1916 0 2px,#2c2622 2px 4px)}
+.disc-in{position:absolute;inset:0;border-radius:50%;animation:spin 5s linear infinite}
+.disc-in::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 12%,rgba(255,255,255,.12) 16%,transparent 22% 62%,rgba(255,255,255,.1) 66%,transparent 72%)}
+.label{position:absolute;inset:33%;border-radius:50%;background:var(--moutarde);border:2px solid var(--encre);display:grid;place-items:center}
+.label::after{content:"";width:12%;height:12%;border-radius:50%;background:var(--encre)}
+.track{text-align:center;margin-top:22px}
+.track-title{font-size:28px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.track-artist{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--brun);margin-top:8px}
+.anecdote{margin:20px 4px 0;background:var(--papier);border:2px solid var(--encre);border-radius:14px;padding:14px 16px;box-shadow:3px 3px 0 var(--encre);
+  font-size:16px;line-height:1.5}
+.anecdote b{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cran);margin-bottom:4px}
+
+/* Vide */
+.vide{text-align:center;padding:30px 10px}
+.vide .gmyst{width:110px;height:110px;margin:0 auto 10px;--orn:var(--cran);--acc:var(--moutarde)}
+
+/* ---------- Galerie ---------- */
+.gal-head{text-align:center;margin:4px 0 16px}
+.gal-head h2{font-size:32px;margin:0;font-weight:800;letter-spacing:-.01em}
+.gal-head h2 em{font-weight:500;color:var(--cran)}
+.gal-head p{margin:4px 0 0;color:var(--brun);font-size:14px}
+.gal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gcard{position:relative;border:2px solid var(--encre);border-radius:14px;background:var(--papier);box-shadow:3px 3px 0 var(--encre);padding:10px;
+  text-align:left;min-height:168px;display:flex;flex-direction:column;gap:6px;overflow:hidden;transition:transform .1s}
+.gcard:active{transform:translate(2px,2px)}
+.gchip{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--brun);display:flex;align-items:center;gap:5px}
+.gico svg{width:14px;height:14px}
+.gtitle{font-size:15px;font-weight:700;line-height:1.18}
+.gsub{font-size:12.5px;color:var(--brun);font-style:italic;line-height:1.3}
+.gimg{aspect-ratio:1;background:#e8dfcc;border-radius:3px;overflow:hidden;display:grid;place-items:center;border:6px solid #fffdf8;box-shadow:0 4px 10px rgba(43,33,26,.18)}
+.gimg img{width:100%;height:100%;object-fit:cover;display:block}
+.gimg .loader{width:26px;height:26px}
+.gcard.g-video{background:var(--vert) var(--noise);color:var(--papier)} .g-video .gchip,.g-video .gsub{color:var(--moutarde-2)}
+.gplay{flex:1;display:grid;place-items:center} .gplay i{width:54px;height:54px;border-radius:50%;background:var(--moutarde-2);border:2px solid var(--encre);display:grid;place-items:center}
+.gplay i::after{content:"";border-left:16px solid var(--encre);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
+.gcard.g-bon{background:var(--papier);box-shadow:inset 0 0 0 5px var(--papier),inset 0 0 0 6.5px var(--cran),3px 3px 0 var(--encre)}
+.g-bon .gbon{font-size:10px;letter-spacing:.32em;color:var(--cran);font-weight:800;text-transform:uppercase;margin-top:6px}
+.g-bon .stamp{font-size:14px;padding:4px 7px 3px;border-width:3px;top:auto;bottom:10px;right:8px} .g-bon .stamp small{font-size:8px}
+.gcard.g-enigme{background:var(--moutarde)}
+.gcard.g-enigme .gq{font-size:46px;font-weight:900;font-style:italic;color:var(--vert);line-height:.9;margin-top:4px}
+.gcard.g-playlist{background:var(--cran);color:var(--papier)} .g-playlist .gchip,.g-playlist .gsub{color:var(--moutarde-2)}
+.gdisc{width:64px;height:64px;border-radius:50%;border:2px solid var(--encre);margin:6px 0 2px;background:repeating-radial-gradient(circle,#1d1916 0 2px,#2c2622 2px 4px);display:grid;place-items:center}
+.gdisc::after{content:"";width:22px;height:22px;border-radius:50%;background:var(--moutarde);border:2px solid var(--encre)}
+.gcard.mystery{background:var(--papier);border-style:dashed;align-items:center;justify-content:center;text-align:center}
+.gmyst{width:64px;height:64px;--orn:var(--cran);--acc:var(--moutarde)}
+.gal-empty{text-align:center;padding:40px 20px;color:var(--brun)}
+.gal-empty .gmyst{width:96px;height:96px;margin:0 auto 12px}
+
+/* ---------- Toast & paillettes ---------- */
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);transform:translate(-50%,20px);z-index:90;background:var(--encre);color:var(--papier);
+  padding:12px 18px;border-radius:999px;font-size:14.5px;max-width:calc(100vw - 40px);text-align:center;opacity:0;transition:opacity .25s,transform .25s;
+  pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.toast.in{opacity:1;transform:translate(-50%,0)}
+.spark{position:fixed;z-index:95;width:14px;height:14px;pointer-events:none;margin:-7px 0 0 -7px}
+.spark svg{width:100%;height:100%;display:block}
+
+@media (prefers-reduced-motion:reduce){
+  .snow,.disc-in,.is-today .orn{animation:none!important} .is-today{animation:none} .snow{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feComponentTransfer in="t" result="m"><feFuncA type="discrete" tableValues="1 1 1 0 1 1 1 1 0 1"/></feComponentTransfer>
+    <feComposite in="d" in2="m" operator="in"/></filter>
+</svg>
+<div id="app"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   RÉGLAGES
+   ===================================================================== */
+const ANNEE = 2026;
+const qs = new URLSearchParams(location.search);
+const DEMO = qs.get('demo') === '1';
+const NS = DEMO ? 'aventDemo.' : 'avent.';
+
+// Disposition de la grille (4 colonnes × 8 lignes) : lettres = cases
+const LAYOUT = ['a a b c', 'd e f c', 'g q q h', 'i q q h', 'j k l l', 'm n o p', 'r r s t', 'u v w x'];
+// Jour affiché dans chaque case (ordre mélangé, toujours le même)
+const MAP = {a:7,b:15,c:3,d:19,e:1,f:11,g:22,q:24,h:9,i:5,j:13,k:20,l:2,m:17,n:8,o:23,p:12,r:6,s:16,t:4,u:21,v:10,w:18,x:14};
+const COLOR = {a:'cran',b:'moutarde',c:'vert',d:'moutarde',e:'vert',f:'creme',g:'vert',q:'cran',h:'moutarde',i:'cran',j:'moutarde',k:'vert',
+  l:'creme',m:'vert',n:'cran',o:'moutarde',p:'vert',r:'creme',s:'vert',t:'cran',u:'cran',v:'moutarde',w:'creme',x:'vert'};
+const SHAPE = {a:'wide',l:'wide',r:'wide',c:'tall',h:'tall',q:'big'};
+
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl = s => esc(s).replace(/\n/g, '<br>');
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(NS + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(NS + k); } catch (e) {} }
+};
+
+// Petit cache des photos (IndexedDB) pour une galerie instantanée
+const idb = (() => {
+  let p;
+  const db = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('avent-medias', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('m');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  return {
+    async get(k) { try { const d = await db(); return await new Promise(res => { const q = d.transaction('m').objectStore('m').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); } catch (e) { return undefined; } },
+    async set(k, v) { try { const d = await db(); d.transaction('m', 'readwrite').objectStore('m').put(v, k); } catch (e) {} },
+    async clear() { try { const d = await db(); d.transaction('m', 'readwrite').objectStore('m').clear(); } catch (e) {} }
+  };
+})();
+
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+function decodeCfg(s) { try { const o = JSON.parse(b64d(s)); return o && /^https:\/\//.test(o.u) ? o : null; } catch (e) { return null; } }
+
+function fmtDate(iso) { // 'yyyy-MM-ddTHH:mm:ss' → '12/12/2026'
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+function norm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[’']/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(le|la|les|l|un|une|des|du|de) /, '');
+}
+
+/* =====================================================================
+   ICÔNES & ILLUSTRATIONS SVG
+   ===================================================================== */
+const IC = {
+  cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2M14 17h2"/></svg>',
+  gal: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="6.5" y="5.5" width="11" height="10" rx=".5"/><path d="M8 14l2.6-3 2 2 1.6-1.5 2 2.5"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5v11h-13V10zm2.6 0h4.8V8a2.4 2.4 0 0 0-4.8 0z"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  del: '<svg viewBox="0 0 24 24"><path d="M9 6h11v12H9l-6-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>',
+  photo: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/></svg>',
+  video: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9l5 3-5 3z"/></svg>',
+  bon_pour: '<svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v9" stroke-dasharray="1.6 2"/></svg>',
+  enigme: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.6M12 17.2v.1"/></svg>',
+  playlist: '<svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+  vide: '<svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>'
+};
+const SNOWFLAKE = '<svg viewBox="0 0 48 48"><path d="M24 5v38M7.5 14.5l33 19M7.5 33.5l33-19M18 8l6 5 6-5M18 40l6-5 6 5M5 21l8 2-2 8M43 21l-8 2 2 8M5 27l8-2M43 27l-8-2"/></svg>';
+const ORN = {
+  star: '<svg viewBox="0 0 48 48"><path d="M24 4l5.9 12.6 13.8 1.7-10.2 9.4 2.7 13.6L24 34.6l-12.2 6.7 2.7-13.6L4.3 18.3l13.8-1.7z"/><circle class="a" cx="24" cy="24" r="4"/></svg>',
+  holly: '<svg viewBox="0 0 48 48"><path d="M24 27C19 15 9 13 4 17c4 1 4.5 5 2.5 7 4 0 6 4 5 7.5 5-3.5 9-4 12.5-4.5z"/><path d="M24 27c5-12 15-14 20-10-4 1-4.5 5-2.5 7-4 0-6 4-5 7.5-5-3.5-9-4-12.5-4.5z"/><circle class="a" cx="20.5" cy="28" r="4"/><circle class="a" cx="27.5" cy="28" r="4"/><circle class="a" cx="24" cy="33.5" r="4"/></svg>',
+  bauble: '<svg viewBox="0 0 48 48"><circle cx="24" cy="28" r="15.5"/><rect class="a" x="19.5" y="9" width="9" height="6.5" rx="1.5"/><path class="sa" d="M24 9c0-4 4.5-4.5 4.5-1" stroke-width="2.2"/><path class="sa" d="M9.5 24.5c9 5 20 5 29 0M9 31.5c9 5 21 5 30 0" stroke-width="2.6"/></svg>',
+  tree: '<svg viewBox="0 0 48 48"><path d="M24 4l10.5 13.5h-5.5L39 29.5h-6.5L43 41H5l10.5-11.5H9L19 17.5h-5.5z"/><rect class="a" x="20.5" y="40" width="7" height="6" rx="1"/><circle class="a" cx="19" cy="25" r="2"/><circle class="a" cx="29" cy="33" r="2"/><circle class="a" cx="26" cy="19" r="1.8"/></svg>',
+  gift: '<svg viewBox="0 0 48 48"><rect x="7" y="19" width="34" height="24" rx="2"/><rect x="5" y="13" width="38" height="8" rx="2"/><rect class="a" x="21" y="13" width="6" height="30"/><path class="a" d="M24 13c-4-8-12.5-8-11.5-3 .8 3.4 7 3 11.5 3zm0 0c4-8 12.5-8 11.5-3-.8 3.4-7 3-11.5 3z"/></svg>',
+  candle: '<svg viewBox="0 0 48 48"><rect x="16" y="19" width="16" height="25" rx="2"/><path class="sa" d="M16 27l16-5M16 35l16-5" stroke-width="2.5"/><path class="a" d="M24 3c4.5 5.5 5.5 9 0 13.5-5.5-4.5-4.5-8 0-13.5z"/></svg>',
+  snowflake: '<svg viewBox="0 0 48 48"><g class="s" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5v38M7.5 14.5l33 19M7.5 33.5l33-19M18 8l6 5 6-5M18 40l6-5 6 5M5.5 21.5l7.5 1.5-2 7.5M42.5 21.5L35 23l2 7.5"/></g><circle class="a" cx="24" cy="24" r="3.5"/></svg>',
+  bell: '<svg viewBox="0 0 48 48"><path d="M24 6c-8 0-12.5 7-12.5 15v9L7 36.5h34L36.5 30v-9C36.5 13 32 6 24 6z"/><circle class="a" cx="24" cy="40.5" r="4.5"/><path class="sa" d="M20 6.5c0-3 8-3 8 0" stroke-width="2.4"/></svg>',
+  stocking: '<svg viewBox="0 0 48 48"><path d="M16 9h17v19l-2.5 5.5C27 42 17 45 11.5 40.5c-4.5-3.8-2-10.5 4.5-12.5z"/><rect class="a" x="13.5" y="4" width="22" height="9" rx="2.5"/><circle class="a" cx="17" cy="36" r="2.4"/></svg>',
+  cane: '<svg viewBox="0 0 48 48"><path class="s" d="M30 45V16a8 8 0 0 0-16 0" stroke-width="7.5" stroke-linecap="round"/><path class="sa" d="M30 45V16a8 8 0 0 0-16 0" stroke-width="7.5" stroke-dasharray="3.5 5"/></svg>',
+  mitten: '<svg viewBox="0 0 48 48"><path d="M15 38V18c0-8 4.5-12 10.5-12S36 10 36 18v4.5c3.5-3 8-.8 7.2 3.4-.8 3.4-4.5 6.8-7.2 8.5V38z"/><rect class="a" x="13" y="36" width="25" height="8.5" rx="2.5"/><path class="sa" d="M20 21h10M20 27h10" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  house: '<svg viewBox="0 0 48 48"><path d="M8 23L24 9l16 14v20H8z"/><rect class="a" x="20" y="30" width="8" height="13"/><rect class="a" x="12" y="26" width="6" height="6"/><rect class="a" x="30" y="26" width="6" height="6"/><path class="sa" d="M5 24L24 7.5 43 24" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+const ORN_ORDER = ['star','holly','bauble','tree','gift','candle','snowflake','bell','stocking','cane','mitten','house'];
+const ornFor = n => n === 24 ? ORN.tree : ORN[ORN_ORDER[(n * 5) % 12]];
+const TYPE_LABEL = {photo:'Souvenir photo', video:'Vidéo', bon_pour:'Bon pour', enigme:'Énigme', playlist:'Musique', vide:'Surprise'};
+const MOIS = 'décembre';
+const loaderHTML = `<div class="loader">${SNOWFLAKE}</div>`;
+
+function garland() {
+  const cols = ['var(--cran-2)', 'var(--moutarde-2)', 'var(--papier)'];
+  let bulbs = '', k = 0;
+  for (let seg = 0; seg < 4; seg++) for (const lx of [15, 45, 75]) {
+    const x = seg * 90 + lx, y = 6 + 40 * (lx / 90) * (1 - lx / 90);
+    bulbs += `<rect x="${x - 2}" y="${y - 1}" width="4" height="4" fill="var(--encre)"/><ellipse cx="${x}" cy="${y + 7}" rx="3.6" ry="5" fill="${cols[k++ % 3]}" stroke="var(--encre)" stroke-width="1"/>`;
+  }
+  return `<svg class="garland" viewBox="0 0 360 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M0 6Q45 26 90 6T180 6T270 6T360 6" fill="none" stroke="var(--moutarde-2)" stroke-width="1.4"/>${bulbs}</svg>`;
+}
+function snowHTML(n = 22) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const z = (2 + Math.random() * 3.5).toFixed(1);
+    s += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z}px;height:${z}px;--dx:${(Math.random() * 40 - 20).toFixed(0)}px;animation-duration:${(7 + Math.random() * 8).toFixed(1)}s;animation-delay:-${(Math.random() * 12).toFixed(1)}s;opacity:${(.35 + Math.random() * .6).toFixed(2)}"></i>`;
+  }
+  return `<div class="snow" aria-hidden="true">${s}</div>`;
+}
+
+/* =====================================================================
+   ÉTAT
+   ===================================================================== */
+const state = {
+  cfg: null, pin: null, data: null, view: 'cal',
+  test: qs.get('test') || '',
+  offline: false, loadedAt: 0
+};
+const ouverts = new Set(store.get('ouverts', DEMO ? [1, 2, 3, 4, 5] : []));
+const grattes = new Set(store.get('grattes', DEMO ? [1] : []));
+const enigmes = store.get('enigmes', DEMO ? {3: true} : {});
+const saveSets = () => { store.set('ouverts', [...ouverts]); store.set('grattes', [...grattes]); store.set('enigmes', enigmes); };
+const memMedia = new Map();
+
+/* =====================================================================
+   API (Google Apps Script) — uniquement des GET simples : pas de pré-vol CORS
+   ===================================================================== */
+async function api(action, params = {}) {
+  if (DEMO) return demoApi(action, params);
+  const u = new URL(state.cfg.u);
+  u.searchParams.set('action', action);
+  if (state.pin) u.searchParams.set('pin', state.pin);
+  if (state.test) u.searchParams.set('test', state.test);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  u.searchParams.set('_', Date.now());
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 45000);
+  try {
+    const r = await fetch(u.toString(), { method: 'GET', redirect: 'follow', signal: ctrl.signal });
+    const txt = await r.text();
+    try { return JSON.parse(txt); }
+    catch (e) { const err = new Error('Réponse illisible du script (vérifie : déploiement « Application Web », accès « Tout le monde »).'); err.script = true; throw err; }
+  } finally { clearTimeout(t); }
+}
+
+// File d'attente : 2 photos chargées à la fois
+let running = 0; const waiting = [];
+function queue(fn) {
+  return new Promise((res, rej) => {
+    const go = () => { running++; fn().then(res, rej).finally(() => { running--; if (waiting.length) waiting.shift()(); }); };
+    running < 2 ? go() : waiting.push(go);
+  });
+}
+async function getPhoto(e) {
+  if (safeUrl(e.image_url)) return e.image_url;
+  const key = NS + 'm:' + e.jour + ':' + (e.fichier || e.legende || '');
+  if (memMedia.has(key)) return memMedia.get(key);
+  const c = await idb.get(key);
+  if (c) { memMedia.set(key, c); return c; }
+  const j = await queue(() => api('media', {jour: e.jour}));
+  if (!j || !j.ok) throw new Error((j && j.message) || 'Photo introuvable');
+  const src = `data:${j.mime || 'image/jpeg'};base64,${j.data}`;
+  memMedia.set(key, src); idb.set(key, src);
+  return src;
+}
+
+/* =====================================================================
+   DÉMARRAGE
+   ===================================================================== */
+async function boot() {
+  makeTouchIcon();
+  if (qs.get('reset') === '1') {
+    ['cfg', 'pin', 'ouverts', 'grattes', 'enigmes', 'cache', 'pour'].forEach(k => store.del(k));
+    await idb.clear();
+    const u = new URL(location.href); u.searchParams.delete('reset'); location.replace(u.toString()); return;
+  }
+  const c = qs.get('cfg');
+  if (c) { const d = decodeCfg(c); if (d) store.set('cfg', d); }
+  state.cfg = DEMO ? {u: 'demo'} : store.get('cfg', null);
+  if (!state.cfg || qs.get('config') === '1') return showConfig();
+  state.pin = store.get('pin', null);
+  if (!state.pin) return showPin();
+  await loadData();
+}
+
+async function loadData(silent) {
+  if (!silent) showLoading();
+  try {
+    const j = await api('data');
+    if (j.ok) {
+      state.data = j; state.offline = false; state.loadedAt = Date.now();
+      store.set('cache', j); store.set('pour', j.pour || '');
+      return renderMain();
+    }
+    if (j.erreur === 'pin') { store.del('pin'); state.pin = null; return showPin('Le code a changé, retape-le'); }
+    if (j.erreur === 'bloque') return showError(j.message);
+    return showError(j.message || 'Erreur du script');
+  } catch (err) {
+    const cache = store.get('cache', null);
+    if (cache) { state.data = cache; state.offline = true; return renderMain(); }
+    if (!silent) showError(err.script ? err.message : 'Pas de connexion. Vérifie le réseau puis réessaie.');
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.data && !$('.sheet-wrap') && Date.now() - state.loadedAt > 10 * 60 * 1000) loadData(true);
+});
+
+/* =====================================================================
+   ÉCRANS : chargement / erreur / PIN / configuration
+   ===================================================================== */
+function showLoading() {
+  app.innerHTML = `<div class="full vert"><div class="emblem spin-slow" style="color:var(--moutarde-2)">${SNOWFLAKE.replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"')}</div><p class="lead" style="margin-top:18px">Ouverture du calendrier…</p></div>`;
+}
+function showError(msg) {
+  app.innerHTML = `<div class="full vert"><div class="emblem gmyst" style="--orn:var(--moutarde-2);--acc:var(--cran-2)">${ORN.bell}</div>
+    <h1>Oups…</h1><p class="lead">${esc(msg)}</p>
+    <div class="actions"><button class="btn moutarde" id="retry">Réessayer</button></div></div>`;
+  $('#retry').onclick = () => loadData();
+}
+
+function showPin(msg = '') {
+  const pour = store.get('pour', '');
+  app.innerHTML = `<div class="full vert noselect">
+    <div class="emblem gmyst" style="--orn:var(--moutarde-2);--acc:var(--cran-2)">${ORN.gift}</div>
+    <h1>${pour ? 'Bonjour ' + esc(pour) : 'Un calendrier'}<em>${pour ? 'ton calendrier t’attend' : 'rien que pour toi'}</em></h1>
+    <p class="lead">Entre notre code secret${DEMO ? ' <br><span class="small" style="color:var(--moutarde-2)">(démo : n’importe quels 6 chiffres)</span>' : ''}</p>
+    <div class="pin-dots">${'<i></i>'.repeat(6)}</div>
+    <div class="pin-msg">${esc(msg)}</div>
+    <div class="keypad">
+      ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key" data-k="${n}">${n}</button>`).join('')}
+      <span></span><button class="key" data-k="0">0</button><button class="key fn" data-k="del" aria-label="Effacer">${IC.del}</button>
+    </div></div>`;
+  let code = '', busy = false;
+  const dots = $$('.pin-dots i'), msgEl = $('.pin-msg');
+  const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i < code.length));
+  $('.keypad').addEventListener('click', async ev => {
+    const k = ev.target.closest('.key'); if (!k || busy) return;
+    if (k.dataset.k === 'del') { code = code.slice(0, -1); paint(); return; }
+    if (code.length >= 6) return;
+    code += k.dataset.k; paint(); msgEl.textContent = '';
+    if (code.length < 6) return;
+    busy = true; msgEl.textContent = 'Vérification…';
+    try {
+      state.pin = code;
+      const j = await api('data', {pin: code});
+      if (j.ok) {
+        store.set('pin', code); state.data = j; state.loadedAt = Date.now();
+        store.set('cache', j); store.set('pour', j.pour || '');
+        msgEl.textContent = '✨'; await sleep(250); return renderMain();
+      }
+      state.pin = null;
+      msgEl.textContent = j.erreur === 'pin' ? 'Ce n’est pas le bon code 🤭' : (j.message || 'Erreur');
+      $('.pin-dots').classList.remove('shake'); void $('.pin-dots').offsetWidth; $('.pin-dots').classList.add('shake');
+    } catch (err) {
+      state.pin = null; msgEl.textContent = 'Pas de connexion, réessaie';
+    }
+    code = ''; paint(); busy = false;
+  });
+}
+
+function showConfig() {
+  const base = location.origin + location.pathname;
+  const cur = store.get('cfg', null);
+  app.innerHTML = `<div class="full" style="justify-content:flex-start"><div class="cfg">
+    <div style="text-align:center"><div class="emblem gmyst" style="margin:0 auto;--orn:var(--cran);--acc:var(--moutarde)">${ORN.star}</div>
+    <h1 style="font-size:30px">Configuration<em style="color:var(--cran)">du calendrier</em></h1>
+    <p class="small">Écran réservé à toi — elle ne le verra jamais.</p></div>
+    <div class="card"><h3>1. URL du script Google</h3>
+      <p>Colle l’URL de l’application Web (elle finit par <b>/exec</b>).</p>
+      <textarea class="field" id="u" rows="3" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(cur ? cur.u : '')}</textarea>
+      <div class="actions" style="justify-content:flex-start"><button class="btn sm" id="test">Tester la connexion</button></div>
+      <p id="res"></p></div>
+    <div class="card" id="links" hidden><h3>2. Tes liens</h3>
+      <p><b>Lien Magique</b> — à lui envoyer :</p>
+      <textarea class="field" id="lm" rows="3" readonly></textarea>
+      <div class="actions" style="justify-content:flex-start"><button class="btn sm cran" data-copy="lm">Copier</button><button class="btn sm ghost" data-share="lm">Partager…</button></div>
+      <p style="margin-top:16px"><b>Lien aperçu</b> — pour toi, tout est débloqué. Mets la même clé que <code>CLE_APERCU</code> du script :</p>
+      <input class="field" id="key" placeholder="ta clé d’aperçu" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <textarea class="field" id="la" rows="3" readonly></textarea>
+      <div class="actions" style="justify-content:flex-start"><button class="btn sm" data-copy="la">Copier</button><a class="btn sm ghost" id="open-la" href="#">Ouvrir l’aperçu</a></div></div>
+    <p class="small" style="text-align:center;margin-top:18px">Envie de voir le design sans script ? <a href="${esc(base)}?demo=1">Ouvrir la démo</a></p>
+  </div></div>`;
+  const u = $('#u'), res = $('#res');
+  const build = () => {
+    const enc = b64e(JSON.stringify({u: u.value.trim()}));
+    $('#lm').value = `${base}?cfg=${enc}`;
+    const k = $('#key').value.trim();
+    $('#la').value = k ? `${base}?cfg=${enc}&test=${encodeURIComponent(k)}` : '';
+    $('#open-la').href = $('#la').value || '#';
+  };
+  $('#key').addEventListener('input', build);
+  $('#test').onclick = async () => {
+    const url = u.value.trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(url)) {
+      res.innerHTML = `<span class="ko">L’URL doit ressembler à https://script.google.com/macros/s/…/exec${/\/dev$/.test(url) ? ' (pas /dev)' : ''}</span>`; return;
+    }
+    res.textContent = 'Test en cours…';
+    state.cfg = {u: url};
+    try {
+      const j = await api('ping');
+      if (j.ok && j.app === 'calendrier-avent') {
+        res.innerHTML = j.probleme ? `<span class="ok">✅ Script joignable</span><br><span class="ko">⚠️ ${esc(j.probleme)}</span>`
+          : `<span class="ok">✅ Connexion réussie — ${j.cases ?? 0} case(s) remplie(s) dans data.json</span>`;
+        store.set('cfg', {u: url}); build(); $('#links').hidden = false;
+      } else res.innerHTML = '<span class="ko">Le script répond, mais ce n’est pas le bon (as-tu collé Code.gs ?)</span>';
+    } catch (err) { res.innerHTML = `<span class="ko">${esc(err.message || 'Connexion impossible')}</span>`; }
+  };
+  app.addEventListener('click', async ev => {
+    const c = ev.target.closest('[data-copy]'), s = ev.target.closest('[data-share]');
+    if (c) { const v = $('#' + c.dataset.copy).value; if (!v) return; try { await navigator.clipboard.writeText(v); toast('Copié ✓'); } catch (e) { $('#' + c.dataset.copy).select(); document.execCommand('copy'); toast('Copié ✓'); } }
+    if (s && navigator.share) { try { await navigator.share({title: 'Ton calendrier de l’Avent 🎄', url: $('#' + s.dataset.share).value}); } catch (e) {} }
+    else if (s) toast('Partage indisponible, utilise Copier');
+  });
+}
+
+/* =====================================================================
+   ÉCRAN PRINCIPAL
+   ===================================================================== */
+function countdown() {
+  const m = String(state.data.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const now = m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : Date.now();
+  const d = Math.round((Date.UTC(ANNEE, 11, 25) - now) / 864e5);
+  if (d === 0) return 'Joyeux Noël ! 🎄';
+  if (d < 0) return 'Joyeux Noël 🎄';
+  return d === 1 ? 'Noël, c’est demain !' : `J-${d} avant Noël`;
+}
+function entry(n) { return (state.data.jours || []).find(j => Number(j.jour) === n) || {jour: n, verrou: true}; }
+const isLocked = e => !!e.verrou;
+const needScratch = e => !!e.gratter && !grattes.has(e.jour);
+
+function renderMain() {
+  const d = state.data;
+  const nb = (d.jours || []).filter(j => !j.verrou && ouverts.has(j.jour)).length;
+  app.innerHTML = `
+    <header class="top">${snowHTML()}
+      <p class="eyebrow">Pour ${esc(d.pour || 'toi')}</p>
+      <h1>Calendrier<em>de l’Avent</em></h1>
+      <span class="pill">Décembre ${ANNEE} · ${countdown()}</span>
+      ${garland()}
+    </header><div class="scallop"></div>
+    <main class="wrap"><section id="v-cal"></section><section id="v-gal" hidden></section></main>
+    <nav class="tabbar">
+      <button class="tab" data-v="cal">${IC.cal}<span>Calendrier</span></button>
+      <button class="tab" data-v="gal">${IC.gal}<span>Souvenirs</span>${nb ? `<span class="count">${nb}</span>` : ''}</button>
+    </nav>`;
+  $('.tabbar').addEventListener('click', ev => { const t = ev.target.closest('.tab'); if (t) setView(t.dataset.v); });
+  renderCal(); renderGal(); setView(state.view, true);
+}
+function setView(v, noScroll) {
+  state.view = v;
+  $('#v-cal').hidden = v !== 'cal'; $('#v-gal').hidden = v !== 'gal';
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  if (v === 'gal') renderGal();
+  if (!noScroll) window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function refreshCounts() {
+  const nb = (state.data.jours || []).filter(j => !j.verrou && ouverts.has(j.jour)).length;
+  const tab = $('.tab[data-v="gal"]'); if (!tab) return;
+  let c = $('.count', tab); if (!c && nb) { c = document.createElement('span'); c.className = 'count'; tab.appendChild(c); }
+  if (c) c.textContent = nb;
+}
+
+function renderCal() {
+  const d = state.data, el = $('#v-cal');
+  let notices = '';
+  if (state.offline) notices += `<div class="notice">📡 Hors connexion — voici les dernières surprises enregistrées.</div>`;
+  if (d.apercu) notices += `<div class="notice">👀 <b>Mode aperçu</b> : toutes les cases sont ouvertes. Les bons ne sont pas vraiment validés.</div>`;
+  if (d.apercu_refuse) notices += `<div class="notice rouge">Clé d’aperçu incorrecte : vérifie CLE_APERCU dans le script.</div>`;
+  if (!d.apercu && d.debloque === 0) notices += `<div class="notice">✨ Rendez-vous le <b>1er décembre</b> pour ouvrir la première case !</div>`;
+  const areas = LAYOUT.map(r => '"' + r.split(' ').map(l => 'j' + MAP[l]).join(' ') + '"').join(' ');
+  const tiles = LAYOUT.join(' ').split(' ').filter((l, i, a) => a.indexOf(l) === i).map(l => {
+    const n = MAP[l], e = entry(n), locked = isLocked(e), open = !locked && ouverts.has(n);
+    const today = !locked && !open && n === d.aujourdhui;
+    const cls = ['tile', 'c-' + COLOR[l], 's-' + (SHAPE[l] || 'one'), locked ? 'is-locked' : open ? 'is-open' : today ? 'is-today' : 'is-ready'].join(' ');
+    let extra = '';
+    if (locked) extra = `<svg class="lock" viewBox="0 0 24 24">${IC.lock.replace(/<\/?svg[^>]*>/g, '')}</svg>`;
+    else if (open) extra = `<span class="open-tag">${IC[e.type] || IC.vide}<span>${SHAPE[l] ? 'Ouvert' : ''}</span></span>`;
+    else if (today) extra = `<span class="ribbon">Aujourd’hui</span>`;
+    else extra = `<span class="dot"></span>`;
+    return `<button class="${cls}" data-day="${n}" style="grid-area:j${n}" aria-label="Jour ${n}${locked ? ', verrouillé' : ''}">
+      <span class="num">${n}</span>${n === 24 && !open ? '<span class="big-label">Réveillon</span>' : ''}<span class="orn">${ornFor(n)}</span>${extra}</button>`;
+  }).join('');
+  el.innerHTML = `${notices}<div class="grid" style='grid-template-areas:${areas}'>${tiles}</div>
+    ${d.dedicace ? `<p class="dedicace">${esc(d.dedicace)}${d.de ? '<br>— ' + esc(d.de) : ''}</p>` : ''}`;
+  $('.grid', el).addEventListener('click', ev => { const t = ev.target.closest('.tile'); if (t) openDay(+t.dataset.day, t); });
+}
+
+function openDay(n, tileEl) {
+  const e = entry(n);
+  if (isLocked(e)) {
+    tileEl.classList.remove('shake'); void tileEl.offsetWidth; tileEl.classList.add('shake');
+    const pour = state.data.pour || '';
+    return toast(state.data.debloque === 0 ? `Patience${pour ? ' ' + pour : ''}… tout commence le 1er décembre 🎄` : `Patience${pour ? ' ' + pour : ''}… rendez-vous le ${n} ${MOIS} 🎄`);
+  }
+  const first = !ouverts.has(n);
+  ouverts.add(n); saveSets(); refreshCounts();
+  if (first && tileEl) { const r = tileEl.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); }
+  setTimeout(() => openSheet(e), first ? 180 : 0);
+}
+
+/* =====================================================================
+   FENÊTRE SURPRISE
+   ===================================================================== */
+function openSheet(e) {
+  const n = e.jour, scratch = needScratch(e);
+  const R = (RENDER[e.type] || RENDER.vide)(e);
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-wrap';
+  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head"><div class="sheet-badge">${n}</div>
+      <div><div class="sheet-day">${n} ${MOIS}</div><div class="sheet-date">${scratch ? 'Surprise à gratter' : esc(TYPE_LABEL[e.type] || 'Surprise')}</div></div>
+      <button class="close" aria-label="Fermer">${IC.close}</button></div>
+    <div class="sheet-body"><h2 class="sheet-title">${scratch ? 'Gratte pour découvrir…' : esc(e.titre || TYPE_LABEL[e.type] || 'Surprise')}</h2>
+      <div class="surprise">${R.html}</div></div></div>`;
+  document.body.appendChild(wrap);
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => wrap.classList.add('in'));
+  const close = () => {
+    wrap.classList.remove('in');
+    setTimeout(() => { wrap.remove(); document.body.style.overflow = ''; renderCal(); if (state.view === 'gal') renderGal(); }, 320);
+  };
+  $('.close', wrap).onclick = close;
+  wrap.addEventListener('click', ev => { if (ev.target === wrap) close(); });
+  const surprise = $('.surprise', wrap);
+  R.mount && R.mount(surprise, wrap);
+  if (scratch) {
+    const go = () => setupScratch(surprise, () => {
+      grattes.add(n); saveSets();
+      $('.sheet-title', wrap).textContent = e.titre || TYPE_LABEL[e.type] || 'Surprise';
+      $('.sheet-date', wrap).textContent = TYPE_LABEL[e.type] || 'Surprise';
+      const r = surprise.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + Math.min(r.height, 300) / 2, 22);
+    });
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 60));
+  }
+}
+
+const msgHTML = e => e.message ? `<p class="message">${nl(e.message)}</p>` : '';
+
+const RENDER = {
+  photo(e) {
+    return {
+      html: `<figure class="polaroid" style="margin-top:14px"><div class="pola-img">${loaderHTML}<img alt=""></div>
+        <figcaption class="pola-cap">${esc(e.legende || e.titre || '')}${e.date_souvenir ? `<span class="pola-date">${esc(e.date_souvenir)}</span>` : ''}</figcaption></figure>${msgHTML(e)}`,
+      mount(root) {
+        const box = $('.pola-img', root), img = $('img', box);
+        if (!e.a_photo && !safeUrl(e.image_url)) { box.innerHTML = '<p class="err">Aucune photo pour ce jour</p>'; return; }
+        getPhoto(e).then(src => { img.onload = () => { box.classList.add('loaded'); const l = $('.loader', box); l && l.remove(); }; img.onerror = () => { box.innerHTML = '<p class="err">Format de photo non lisible</p>'; }; img.src = src; })
+          .catch(err => { box.innerHTML = `<p class="err">${esc(err.message || 'Photo introuvable')}</p>`; });
+      }
+    };
+  },
+  video(e) {
+    const portrait = String(e.format || '').toLowerCase().startsWith('portrait');
+    const src = safeUrl(e.embed);
+    const inner = src ? `<iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen playsinline></iframe>`
+      : `<div class="ph">${e.demo ? '🎬 Ici s’affichera ta vidéo (lecteur Google Drive)' : esc(e.erreur_media || 'Vidéo introuvable : vérifie le nom du fichier')}</div>`;
+    return { html: `<div class="tv"><div class="tv-screen ${portrait ? 'portrait' : ''}">${inner}</div>
+      <div class="tv-foot"><span>Ciné-souvenir</span><span class="knobs"><i></i><i></i></span></div></div>${msgHTML(e)}` };
+  },
+  bon_pour(e) {
+    const n = e.jour, used = (state.data.bons || {})[n];
+    const stamp = d => `<div class="stamp ${d ? '' : 'pop'}">Validé<small>le ${fmtDate(d || '')}</small></div>`;
+    return {
+      html: `<div class="coupon"><span class="hole l"></span><span class="hole r"></span>
+        <div class="coupon-top">Bon pour</div><div class="coupon-orn gmyst" style="--orn:var(--cran);--acc:var(--moutarde)">${ornFor(n)}</div>
+        <div class="coupon-main">${esc(e.bon || e.titre || '')}</div>
+        ${e.conditions ? `<div class="coupon-cond">${nl(e.conditions)}</div>` : ''}
+        <div class="coupon-sep"></div>
+        <div class="coupon-foot"><span>N° ${String(n).padStart(3, '0')}</span><span>${e.validite ? 'Valable jusqu’au ' + esc(e.validite) : 'Sans limite'}</span></div>
+        ${used ? stamp(used) : ''}</div>
+        <div class="bon-actions">${used ? `<p class="done-msg">Bon utilisé le ${fmtDate(used)} ✓</p>` :
+          `<div class="actions"><button class="btn cran" data-act="valider">Utiliser ce bon</button></div>`}</div>${msgHTML(e)}`,
+      mount(root) {
+        const btn = $('[data-act="valider"]', root); if (!btn) return;
+        let armed = false, tm;
+        btn.onclick = async () => {
+          if (!armed) { armed = true; btn.textContent = 'Sûre ? Appuie encore pour valider'; tm = setTimeout(() => { armed = false; btn.textContent = 'Utiliser ce bon'; }, 4000); return; }
+          clearTimeout(tm); btn.disabled = true; btn.textContent = 'Tampon en cours…';
+          try {
+            const j = await api('valider', {jour: n});
+            if (!j.ok) throw new Error(j.message || 'Impossible de valider');
+            if (!j.apercu) { state.data.bons = state.data.bons || {}; state.data.bons[n] = j.date; store.set('cache', state.data); }
+            const c = $('.coupon', root); c.insertAdjacentHTML('beforeend', `<div class="stamp pop">Validé<small>le ${fmtDate(j.date)}</small></div>`);
+            const who = state.data.de;
+            $('.bon-actions', root).innerHTML = `<p class="done-msg">C’est noté !${who ? ' ' + esc(who) + ' a été prévenu 💌' : ' 💌'}${j.apercu ? '<br><span class="small">(aperçu : rien n’a été enregistré)</span>' : ''}</p>`;
+            const r = c.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 18);
+          } catch (err) { btn.disabled = false; armed = false; btn.textContent = 'Utiliser ce bon'; toast(err.message || 'Pas de connexion, réessaie'); }
+        };
+      }
+    };
+  },
+  enigme(e) {
+    const n = e.jour, solved = !!enigmes[n];
+    return {
+      html: `<div class="enigme-card"><div class="qmark">?</div><div class="enigme-q">${nl(e.question || '')}</div>
+        <input class="field" type="text" placeholder="Ta réponse…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${solved ? 'disabled' : ''} value="${solved ? esc((e.reponses || [])[0] || '') : ''}">
+        <div class="actions" ${solved ? 'hidden' : ''}>${e.indice ? '<button class="btn sm ghost" data-act="indice">Un indice ?</button>' : ''}<button class="btn sm moutarde" data-act="verifier">Vérifier</button></div>
+        ${e.indice ? `<p class="indice" hidden>💡 ${nl(e.indice)}</p>` : ''}
+        <p class="feedback">${solved ? 'Bien joué ! 🎉' : ''}</p>
+        <div class="recompense" ${solved ? '' : 'hidden'}><b>Ta récompense</b>${nl(e.recompense || 'Bravo mon cœur !')}</div></div>${msgHTML(e)}`,
+      mount(root) {
+        const input = $('input', root), fb = $('.feedback', root), card = $('.enigme-card', root);
+        const ok = (e.reponses || [e.reponse || '']).map(norm).filter(Boolean);
+        const tries = ['Presque… essaie encore 🤔', 'Hmm, non 😘', 'Pas tout à fait !', 'Tu chauffes… peut-être 😏'];
+        let t = 0;
+        const check = () => {
+          const v = norm(input.value); if (!v) return;
+          if (ok.includes(v)) {
+            enigmes[n] = true; saveSets(); input.disabled = true; $('.actions', card).hidden = true;
+            fb.textContent = 'Bien joué ! 🎉'; const rc = $('.recompense', card); rc.hidden = false;
+            const r = rc.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 20, 22); input.blur();
+          } else {
+            fb.textContent = tries[t++ % tries.length];
+            input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+          }
+        };
+        const v = $('[data-act="verifier"]', root); v && (v.onclick = check);
+        input.addEventListener('keydown', ev => { if (ev.key === 'Enter') check(); });
+        const ib = $('[data-act="indice"]', root); ib && (ib.onclick = () => { $('.indice', root).hidden = false; ib.remove(); });
+      }
+    };
+  },
+  playlist(e) {
+    const url = safeUrl(e.lien);
+    const where = /spotify/.test(url) ? 'Spotify' : /music\.apple/.test(url) ? 'Apple Music' : /deezer/.test(url) ? 'Deezer' : /youtu/.test(url) ? 'YouTube' : '';
+    return { html: `<div class="record"><div class="sleeve"><span>${esc(e.titre || 'Face A')}</span></div><div class="disc"><div class="disc-in"><div class="label"></div></div></div></div>
+      <div class="track"><div class="track-title">${esc(e.chanson || '')}</div><div class="track-artist">${esc(e.artiste || '')}</div></div>
+      ${url ? `<div class="actions"><a class="btn cran" href="${esc(url)}" target="_blank" rel="noopener">▶ Écouter${where ? ' sur ' + where : ''}</a></div>` : ''}
+      ${e.anecdote ? `<div class="anecdote"><b>L’anecdote</b>${nl(e.anecdote)}</div>` : ''}${msgHTML(e)}` };
+  },
+  vide(e) {
+    return { html: `<div class="vide"><div class="gmyst">${ORN.gift}</div><p class="message" style="margin-top:6px">Ta surprise est encore en préparation… 🎁<br>Reviens un peu plus tard !</p></div>` };
+  }
+};
+
+/* =====================================================================
+   CARTE À GRATTER
+   ===================================================================== */
+function setupScratch(box, onReveal) {
+  const cv = document.createElement('canvas');
+  cv.className = 'scratch'; box.appendChild(cv);
+  const ctx = cv.getContext('2d', {willReadFrequently: true});
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let started = false, done = false, last = null, moves = 0;
+  const paint = () => {
+    const w = box.offsetWidth, h = box.offsetHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over';
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    [[0, '#A9781F'], [.22, '#F4D67E'], [.45, '#C8953A'], [.7, '#F7E3A3'], [1, '#A27318']].forEach(([o, c]) => g.addColorStop(o, c));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < w * h / 45; i++) { ctx.fillStyle = Math.random() < .5 ? 'rgba(255,250,225,.35)' : 'rgba(110,70,10,.2)'; ctx.fillRect(Math.random() * w, Math.random() * h, 1.4, 1.4); }
+    ctx.strokeStyle = 'rgba(110,70,10,.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    ctx.strokeRect(10, 10, w - 20, h - 20); ctx.setLineDash([]);
+    const star = (x, y, r) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
+    ctx.fillStyle = 'rgba(255,248,220,.55)';
+    [[.15, .18, 9], [.85, .22, 7], [.2, .8, 7], [.82, .78, 10], [.5, .12, 5], [.5, .9, 6]].forEach(([x, y, r]) => star(x * w, y * h, r));
+    ctx.fillStyle = 'rgba(80,50,8,.82)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'italic 700 30px Fraunces, Georgia, serif'; ctx.fillText('Gratte-moi', w / 2, h / 2 - 12);
+    ctx.font = '500 15px Fraunces, Georgia, serif'; ctx.fillText('avec ton doigt ✨', w / 2, h / 2 + 20);
+  };
+  paint();
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { if (!started && !done) paint(); }) : null;
+  ro && ro.observe(box);
+  const pos = ev => { const r = cv.getBoundingClientRect(); return {x: ev.clientX - r.left, y: ev.clientY - r.top}; };
+  const line = (a, b) => {
+    ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = '#000'; ctx.globalAlpha = 1; ctx.lineWidth = 46; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + .01, b.y); ctx.stroke();
+  };
+  const check = () => {
+    if (done) return;
+    const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
+    let clear = 0, total = 0;
+    for (let i = 3; i < data.length; i += 4 * 37) { total++; if (data[i] < 30) clear++; }
+    if (total && clear / total > .55) reveal();
+  };
+  const reveal = () => {
+    if (done) return; done = true; ro && ro.disconnect();
+    cv.classList.add('gone'); setTimeout(() => cv.remove(), 750); onReveal();
+  };
+  cv.addEventListener('pointerdown', ev => { ev.preventDefault(); started = true; try { cv.setPointerCapture(ev.pointerId); } catch (e) {} last = pos(ev); line(last, last); });
+  cv.addEventListener('pointermove', ev => { if (!last) return; ev.preventDefault(); const p = pos(ev); line(last, p); last = p; if (++moves % 10 === 0) check(); });
+  const end = () => { if (last) { last = null; check(); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('touchmove', ev => ev.preventDefault(), {passive: false});
+}
+
+/* =====================================================================
+   GALERIE « SOUVENIRS »
+   ===================================================================== */
+function renderGal() {
+  const el = $('#v-gal'); if (!el || !state.data) return;
+  const list = (state.data.jours || []).filter(j => !j.verrou).sort((a, b) => a.jour - b.jour);
+  const opened = list.filter(j => ouverts.has(j.jour) && !needScratch(j));
+  if (!list.length) {
+    el.innerHTML = `<div class="gal-head"><h2>Nos <em>souvenirs</em></h2></div><div class="gal-empty"><div class="gmyst">${ORN.star}</div>Les surprises ouvertes viendront se ranger ici.<br>Première case le 1er décembre 🎄</div>`;
+    return;
+  }
+  const chip = (e, txt) => `<span class="gchip"><span class="gico">${IC[e.type] || IC.vide}</span>Jour ${e.jour}${txt ? ' · ' + esc(txt) : ''}</span>`;
+  const card = e => {
+    if (!ouverts.has(e.jour) || needScratch(e)) {
+      return `<button class="gcard mystery" data-day="${e.jour}"><span class="gmyst">${ornFor(e.jour)}</span><span class="gchip" style="justify-content:center">Jour ${e.jour}</span><span class="gsub">${needScratch(e) && ouverts.has(e.jour) ? 'À gratter ✨' : 'À ouvrir'}</span></button>`;
+    }
+    switch (e.type) {
+      case 'photo': return `<button class="gcard g-photo" data-day="${e.jour}"><div class="gimg" data-photo="${e.jour}">${loaderHTML}</div>${chip(e, e.date_souvenir)}<span class="gtitle">${esc(e.legende || e.titre || '')}</span></button>`;
+      case 'video': return `<button class="gcard g-video" data-day="${e.jour}">${chip(e)}<div class="gplay"><i></i></div><span class="gtitle">${esc(e.titre || 'Vidéo')}</span></button>`;
+      case 'bon_pour': { const u = (state.data.bons || {})[e.jour]; return `<button class="gcard g-bon" data-day="${e.jour}">${chip(e)}<span class="gbon">Bon pour</span><span class="gtitle">${esc(e.bon || e.titre || '')}</span>${u ? `<div class="stamp">Validé<small>${fmtDate(u)}</small></div>` : '<span class="gsub">Encore disponible</span>'}</button>`; }
+      case 'enigme': return `<button class="gcard g-enigme" data-day="${e.jour}">${chip(e)}<span class="gq">?</span><span class="gtitle">${esc(e.titre || 'Énigme')}</span><span class="gsub">${enigmes[e.jour] ? 'Résolue ✓' : 'À résoudre'}</span></button>`;
+      case 'playlist': return `<button class="gcard g-playlist" data-day="${e.jour}">${chip(e)}<span class="gdisc"></span><span class="gtitle">${esc(e.chanson || e.titre || '')}</span><span class="gsub">${esc(e.artiste || '')}</span></button>`;
+      default: return `<button class="gcard mystery" data-day="${e.jour}"><span class="gmyst">${ORN.gift}</span><span class="gchip">Jour ${e.jour}</span><span class="gsub">En préparation</span></button>`;
+    }
+  };
+  el.innerHTML = `<div class="gal-head"><h2>Nos <em>souvenirs</em></h2><p>${opened.length} surprise${opened.length > 1 ? 's' : ''} ouverte${opened.length > 1 ? 's' : ''} sur 24</p></div>
+    <div class="gal-grid">${list.map(card).join('')}</div>`;
+  $('.gal-grid', el).addEventListener('click', ev => {
+    const c = ev.target.closest('.gcard'); if (!c) return;
+    const n = +c.dataset.day, first = !ouverts.has(n);
+    ouverts.add(n); saveSets(); refreshCounts();
+    if (first) { const r = c.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); }
+    openSheet(entry(n));
+  });
+  $$('[data-photo]', el).forEach(box => {
+    const e = entry(+box.dataset.photo);
+    getPhoto(e).then(src => { box.innerHTML = `<img alt="" src="${src}">`; }).catch(() => { box.innerHTML = '<span class="small">📷</span>'; });
+  });
+}
+
+/* =====================================================================
+   PETITS EFFETS
+   ===================================================================== */
+let toastT;
+function toast(msg) {
+  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; requestAnimationFrame(() => t.classList.add('in'));
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('in'), 2600);
+}
+function burst(x, y, count = 14) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#ECC26A', '#C8435A', '#2C6A4E', '#FBF6EA', '#D8A23A'];
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span'); s.className = 'spark';
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.innerHTML = `<svg viewBox="0 0 48 48"><path fill="${cols[i % cols.length]}" stroke="#2B211A" stroke-width="2.5" d="M24 4l5.9 12.6 13.8 1.7-10.2 9.4 2.7 13.6L24 34.6l-12.2 6.7 2.7-13.6L4.3 18.3l13.8-1.7z"/></svg>`;
+    document.body.appendChild(s);
+    const a = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 90, sc = .6 + Math.random() * .9;
+    s.animate([{transform: 'translate(0,0) scale(.2) rotate(0)', opacity: 1},
+      {transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist + 30}px) scale(${sc}) rotate(${Math.random() * 360}deg)`, opacity: 0}],
+      {duration: 800 + Math.random() * 500, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards'}).onfinish = () => s.remove();
+  }
+}
+function makeTouchIcon() { // icône écran d'accueil générée à la volée
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
+    x.fillStyle = '#1E4636'; x.fillRect(0, 0, 180, 180);
+    x.strokeStyle = '#ECC26A'; x.lineWidth = 4; x.strokeRect(14, 14, 152, 152);
+    x.fillStyle = '#ECC26A'; x.beginPath();
+    for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, r = i % 2 ? 22 : 50; x.lineTo(90 + Math.cos(a) * r, 78 + Math.sin(a) * r); }
+    x.closePath(); x.fill();
+    x.fillStyle = '#FBF6EA'; x.font = 'italic 700 30px Georgia, serif'; x.textAlign = 'center'; x.fillText('Avent', 90, 152);
+    const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.appendChild(l);
+  } catch (e) {}
+}
+
+/* =====================================================================
+   MODE DÉMO  (?demo=1) — aucune donnée réelle, juste pour voir le design
+   ===================================================================== */
+const DEMO_BONS = {2: '2026-12-03T19:42:00'};
+const DEMO_JOURS = [
+  {jour: 1, type: 'photo', gratter: true, titre: 'Là où tout a commencé', legende: 'Notre toute première photo', date_souvenir: 'Printemps 2019', message: 'Je me souviens de chaque détail de ce jour-là.\nJoyeux 1er décembre !', a_photo: true},
+  {jour: 2, type: 'bon_pour', titre: 'Un réveil tout en douceur', bon: 'Un petit-déjeuner au lit', conditions: 'Un dimanche matin au choix, croissants compris', validite: '31/01/2027'},
+  {jour: 3, type: 'enigme', titre: 'Petite énigme du matin', question: 'Plus j’ai de gardiens, moins je suis gardé. Qui suis-je ?', indice: 'Tu en as sûrement un pour moi…', reponses: ['secret'], recompense: 'Et voici le mien : tu es la plus belle chose qui me soit arrivée.'},
+  {jour: 4, type: 'playlist', titre: 'Notre chanson', chanson: 'La Vie en rose', artiste: 'Édith Piaf', lien: 'https://music.apple.com/fr/search?term=la%20vie%20en%20rose', anecdote: 'Ici, l’histoire de votre chanson.'},
+  {jour: 5, type: 'video', titre: 'Nos vacances en 60 secondes', format: 'paysage', demo: true, message: 'Un petit montage de nos plus beaux paysages.'},
+  {jour: 6, type: 'bon_pour', gratter: true, titre: 'Une soirée cocooning', bon: 'Une soirée film, plaid et chocolat chaud', conditions: 'Tu choisis le film, je m’occupe du reste', validite: '28/02/2027'},
+  {jour: 7, type: 'photo', titre: 'Premier marché de Noël', legende: 'Vin chaud & bonnets', date_souvenir: 'Décembre 2023', a_photo: true},
+  {jour: 8, type: 'photo', gratter: true, titre: 'Ce que j’aime chez toi', legende: 'Ton sourire, toujours', date_souvenir: 'Été 2025', a_photo: true, message: 'Trois choses que j’aime chez toi : …'}
+];
+function demoEntry(n) {
+  const e = DEMO_JOURS.find(j => j.jour === n);
+  if (e) return e;
+  const base = DEMO_JOURS[(n - 1) % 7];
+  return Object.assign({}, base, {jour: n, gratter: n % 4 === 0, titre: base.titre + ' (démo)'});
+}
+function demoScene(n) {
+  const pals = [['#F6C27A', '#D9614F', '#2C6A4E', '#1E4636'], ['#BFD8E6', '#F3EAD7', '#6E8F7A', '#2C4A3E'], ['#2B2D4A', '#ECC26A', '#A4243B', '#1E1E30'], ['#F7D9C4', '#E28A6B', '#8A5A44', '#4A3426']];
+  const [sky, sun, hill1, hill2] = pals[n % pals.length];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="${sky}"/><circle cx="${120 + (n * 37) % 160}" cy="170" r="62" fill="${sun}"/>
+    <path d="M0 330 Q100 250 200 320 T400 300 V500 H0Z" fill="${hill1}"/><path d="M0 400 Q120 340 240 400 T400 380 V500 H0Z" fill="${hill2}"/>
+    <g fill="${hill2}"><path d="M300 300l18 40h-36z"/><path d="M330 310l14 34h-28z"/></g>
+    <text x="200" y="470" font-family="Georgia" font-size="22" font-style="italic" fill="#FBF6EA" text-anchor="middle" opacity=".8">photo de démonstration</text></svg>`;
+}
+function demoApi(action, p) {
+  return sleep(300).then(() => {
+    if (action === 'ping') return {ok: true, app: 'calendrier-avent', version: 1};
+    if (!/^\d{6}$/.test(String(p.pin || state.pin || ''))) return {ok: false, erreur: 'pin', message: 'Code incorrect'};
+    const lim = state.test ? 24 : 8;
+    if (action === 'data') {
+      const jours = []; for (let n = 1; n <= 24; n++) jours.push(n > lim ? {jour: n, verrou: true} : demoEntry(n));
+      return {ok: true, pour: 'toi', de: 'Ton amoureux', dedicace: '24 petites surprises pour attendre Noël ensemble', aujourdhui: 8, debloque: lim, date: `${ANNEE}-12-08`, apercu: !!state.test, jours, bons: DEMO_BONS};
+    }
+    if (action === 'media') return {ok: true, mime: 'image/svg+xml', data: btoa(unescape(encodeURIComponent(demoScene(+p.jour))))};
+    if (action === 'valider') { const d = `${ANNEE}-12-08T20:15:00`; DEMO_BONS[p.jour] = d; return {ok: true, date: d}; }
+    return {ok: false};
+  });
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
