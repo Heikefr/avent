@@ -94,6 +94,19 @@ textarea.field{resize:none;font-size:13px;line-height:1.35;word-break:break-all}
 .notice{border:2px solid var(--encre);background:var(--moutarde-2);border-radius:12px;padding:10px 14px;font-size:14px;
   margin:4px 0 16px;box-shadow:3px 3px 0 var(--encre);line-height:1.35}
 .notice.rouge{background:var(--cran);color:var(--papier)}
+.modebar{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 8px 8px 14px;
+  border:2px solid var(--encre);border-radius:14px;box-shadow:3px 3px 0 var(--encre);font-size:13.5px;line-height:1.3;
+  background:repeating-linear-gradient(135deg,var(--moutarde-2) 0 14px,#F2CF82 14px 28px);color:var(--encre)}
+.modebar+.modebar{margin-top:-6px}
+.modebar.demo{background:repeating-linear-gradient(135deg,#BFD8E6 0 14px,#CFE2EC 14px 28px)}
+.modebar b{display:block;font-size:14.5px}
+.modebar span{flex:1}
+.modebar .btn{min-height:36px;padding:0 14px;font-size:13px;flex:none}
+.amodes{display:flex;flex-direction:column;gap:10px;margin:4px 0 18px}
+.amode{display:flex;align-items:center;gap:12px;background:var(--papier);border:2px solid var(--encre);border-radius:14px;padding:12px;box-shadow:3px 3px 0 var(--encre)}
+.amode .ainfo b{white-space:normal}
+.amode .btn{flex:none;min-height:38px;padding:0 14px;font-size:13px}
+.asec{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--cran);margin:18px 0 4px}
 .dedicace{text-align:center;font-style:italic;color:var(--brun);font-size:15px;margin:22px 10px 4px}
 
 /* ---------- Grille ---------- */
@@ -435,7 +448,8 @@ function snowHTML(n = 22) {
 const state = {
   cfg: null, pin: null, data: null, view: 'cal',
   test: qs.get('test') || '',
-  offline: false, loadedAt: 0, admin: null
+  offline: false, loadedAt: 0, admin: null,
+  apercuAdmin: store.get('apercuAdmin', null)   // « Tout voir à l'avance » activé depuis la roue dentée
 };
 let clockOffset = 0;                       // écart horloge téléphone / serveur
 const vu = store.get('vu', {});            // jour → moment où la case a été ouverte ici
@@ -471,6 +485,7 @@ async function api(action, params = {}) {
   u.searchParams.set('action', action);
   if (state.pin) u.searchParams.set('pin', state.pin);
   if (state.test) u.searchParams.set('test', state.test);
+  if (state.apercuAdmin) u.searchParams.set('admin', state.apercuAdmin);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   u.searchParams.set('_', Date.now());
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 45000);
@@ -527,6 +542,7 @@ async function loadData(silent) {
   try {
     const j = await api('data');
     if (j.ok) {
+      if (state.apercuAdmin && !j.apercu) { quitApercu(true); return loadData(silent); }
       state.data = j; state.offline = false; state.loadedAt = Date.now(); applyResets(j);
       store.set('cache', j); store.set('pour', j.pour || '');
       return renderMain();
@@ -678,12 +694,13 @@ function renderMain() {
       <span class="pill">Décembre ${ANNEE} · ${countdown()}</span>
       ${garland()}
     </header><div class="scallop"></div>
-    <main class="wrap"><section id="v-cal"></section><section id="v-gal" hidden></section></main>
+    <main class="wrap">${modeBar()}<section id="v-cal"></section><section id="v-gal" hidden></section></main>
     <nav class="tabbar">
       <button class="tab" data-v="cal">${IC.cal}<span>Calendrier</span></button>
       <button class="tab" data-v="gal">${IC.gal}<span>Souvenirs</span>${nb ? `<span class="count">${nb}</span>` : ''}</button>
     </nav>`;
   $('.tabbar').addEventListener('click', ev => { const t = ev.target.closest('.tab'); if (t) setView(t.dataset.v); });
+  $$('.modebar [data-quit]').forEach(mb => { mb.onclick = () => quitMode(mb.dataset.quit); });
   renderCal(); renderGal(); setView(state.view, true);
 }
 function setView(v, noScroll) {
@@ -704,7 +721,6 @@ function renderCal() {
   const d = state.data, el = $('#v-cal');
   let notices = '';
   if (state.offline) notices += `<div class="notice">📡 Hors connexion — voici les dernières surprises enregistrées.</div>`;
-  if (d.apercu) notices += `<div class="notice">👀 <b>Mode aperçu</b> : toutes les cases sont ouvertes. Les bons ne sont pas vraiment validés.</div>`;
   if (d.apercu_refuse) notices += `<div class="notice rouge">Clé d’aperçu incorrecte : vérifie CLE_APERCU dans le script.</div>`;
   if (!d.apercu && d.debloque === 0) notices += `<div class="notice">✨ Rendez-vous le <b>1er décembre</b> pour ouvrir la première case !</div>`;
   const areas = LAYOUT.map(r => '"' + r.split(' ').map(l => 'j' + MAP[l]).join(' ') + '"').join(' ');
@@ -968,6 +984,39 @@ function renderGal() {
 }
 
 /* =====================================================================
+   MODES : aperçu (tout voir) / démo — toujours affichés en haut
+   ===================================================================== */
+function modeBar() {
+  const d = state.data || {};
+  let h = '';
+  if (d.apercu) h += `<div class="modebar"><span><b>👀 Mode aperçu</b>Toutes les cases visibles · rien n’est enregistré</span><button class="btn ghost" data-quit="${state.apercuAdmin ? 'apercu' : 'test'}">Quitter</button></div>`;
+  if (DEMO) h += `<div class="modebar demo"><span><b>🧪 Mode démo</b>Fausses données, rien n’est réel</span><button class="btn ghost" data-quit="demo">Quitter</button></div>`;
+  return h ? `<div class="modes" style="position:sticky;top:calc(var(--st) + 6px);z-index:15">${h}</div>` : '';
+}
+function urlSans(param) { const u = new URL(location.href); u.searchParams.delete(param); return u.toString(); }
+function quitMode(m) {
+  if (m === 'demo') return location.assign(urlSans('demo'));
+  if (m === 'test') return location.assign(urlSans('test'));
+  quitApercu(); toast('Retour au mode normal'); loadData(true);
+}
+// Le mode aperçu ne laisse aucune trace : on photographie l'état avant, on le remet après
+function enterApercu(code) {
+  store.set('snap', {o: [...ouverts], g: [...grattes], e: Object.assign({}, enigmes), v: Object.assign({}, vu)});
+  state.apercuAdmin = code; store.set('apercuAdmin', code);
+}
+function quitApercu() {
+  const sn = store.get('snap', null);
+  if (sn) {
+    ouverts.clear(); sn.o.forEach(n => ouverts.add(n));
+    grattes.clear(); sn.g.forEach(n => grattes.add(n));
+    Object.keys(enigmes).forEach(k => delete enigmes[k]); Object.assign(enigmes, sn.e);
+    Object.keys(vu).forEach(k => delete vu[k]); Object.assign(vu, sn.v);
+    saveSets(); store.del('snap');
+  }
+  state.apercuAdmin = null; store.del('apercuAdmin');
+}
+
+/* =====================================================================
    RÉGLAGES (roue dentée) — code vérifié par le script, jamais écrit ici
    ===================================================================== */
 const GEAR = `<button class="gear" aria-label="Réglages">${IC.gear}</button>`;
@@ -1014,7 +1063,15 @@ function openAdmin() {
 function adminList(body) {
   const d = state.data, bons = d.bons || {};
   const jours = (d.jours || []).filter(j => !j.verrou).sort((a, b) => a.jour - b.jour);
-  body.innerHTML = `<p class="admin-note">« Remettre à zéro » referme la case <b>sur tous les téléphones</b> (dès la prochaine ouverture de l’appli) : il faudra la rouvrir, la regratter, refaire l’énigme, et le tampon du bon est effacé.</p>
+  const ap = !!state.apercuAdmin;
+  body.innerHTML = `<div class="asec">Modes</div><div class="amodes">
+      <div class="amode"><div class="ainfo"><b>👀 Tout voir à l’avance</b><span>${ap ? 'Activé — ' : ''}Toutes les cases, sans date. Rien n’est enregistré.</span></div>
+        <button class="btn ${ap ? 'cran' : ''}" data-mode="apercu">${ap ? 'Désactiver' : 'Activer'}</button></div>
+      <div class="amode"><div class="ainfo"><b>🧪 Mode démo</b><span>${DEMO ? 'Activé — ' : ''}Fausses données pour essayer l’appli.</span></div>
+        <button class="btn ${DEMO ? 'cran' : 'ghost'}" data-mode="demo">${DEMO ? 'Quitter' : 'Ouvrir'}</button></div>
+    </div>
+    <div class="asec">Remettre une case à zéro</div>
+    <p class="admin-note" style="text-align:left">« Remettre à zéro » referme la case <b>sur tous les téléphones</b> (dès la prochaine ouverture de l’appli) : il faudra la rouvrir, la regratter, refaire l’énigme, et le tampon du bon est effacé.</p>
     ${jours.length ? jours.map(e => {
       const n = e.jour, etat = [TYPE_LABEL[e.type] || 'Surprise', ouverts.has(n) ? 'ouverte ici' : 'pas ouverte ici'];
       if (bons[n]) etat.push('bon validé');
@@ -1022,6 +1079,16 @@ function adminList(body) {
         <button class="btn ghost" data-reset="${n}">Remettre à zéro</button></div>`;
     }).join('') : '<p class="admin-note" style="margin-top:20px">Aucune case débloquée pour l’instant.</p>'}
     <div class="actions" style="margin-top:24px"><button class="btn sm ghost" data-act="quit">Quitter le mode réglages</button></div>`;
+  $('[data-mode="apercu"]', body).onclick = () => {
+    const P = body.closest('.sheet-wrap');
+    if (state.apercuAdmin) { quitApercu(); toast('Mode aperçu désactivé'); }
+    else { enterApercu(state.admin); toast('Mode aperçu activé 👀'); }
+    P.querySelector('.close').click(); setTimeout(() => loadData(true), 350);
+  };
+  $('[data-mode="demo"]', body).onclick = () => {
+    if (DEMO) return location.assign(urlSans('demo'));
+    const u = new URL(location.href); u.searchParams.set('demo', '1'); location.assign(u.toString());
+  };
   $('[data-act="quit"]', body).onclick = () => { state.admin = null; body.closest('.sheet-wrap').querySelector('.close').click(); };
   body.querySelectorAll('[data-reset]').forEach(b => {
     let armed = false, tm;
@@ -1110,10 +1177,10 @@ function demoApi(action, p) {
   return sleep(300).then(() => {
     if (action === 'ping') return {ok: true, app: 'calendrier-avent', version: 1};
     if (!/^\d{6}$/.test(String(p.pin || state.pin || ''))) return {ok: false, erreur: 'pin', message: 'Code incorrect'};
-    const lim = state.test ? 24 : 8;
+    const lim = (state.test || state.apercuAdmin) ? 24 : 8;
     if (action === 'data') {
       const jours = []; for (let n = 1; n <= 24; n++) jours.push(n > lim ? {jour: n, verrou: true} : demoEntry(n));
-      return {ok: true, pour: 'toi', de: 'Ton amoureux', dedicace: '24 petites surprises pour attendre Noël ensemble', aujourdhui: 8, debloque: lim, date: `${ANNEE}-12-08`, apercu: !!state.test, jours, bons: DEMO_BONS, resets: DEMO_RESETS, now: Date.now()};
+      return {ok: true, pour: 'toi', de: 'Ton amoureux', dedicace: '24 petites surprises pour attendre Noël ensemble', aujourdhui: 8, debloque: lim, date: `${ANNEE}-12-08`, jours, bons: DEMO_BONS, resets: DEMO_RESETS, now: Date.now(), apercu: !!(state.test || state.apercuAdmin)};
     }
     if (action === 'media') return {ok: true, mime: 'image/svg+xml', data: btoa(unescape(encodeURIComponent(demoScene(+p.jour))))};
     if (action === 'admin') return /^\d{4}$/.test(String(p.admin)) ? {ok: true} : {ok: false, erreur: 'admin', message: 'Code incorrect (démo : 4 chiffres)'};
